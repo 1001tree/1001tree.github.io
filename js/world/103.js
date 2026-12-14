@@ -178,7 +178,7 @@ addLayer("103", {
                     player['103'].bboost[2] += 5
                 }
                 if(player['103'].bid == 4){
-                    if(chooseWeightInArray[[0,50],[1,50]]) player['103'].basegen = player['103'].basegen.times(4)
+                    if(chooseWeightInArray([[0,50],[1,50]])) player['103'].basegen = player['103'].basegen.times(4)
                     else player['103'].basegen = player['103'].basegen.div(3)
                 }
                 if(player['103'].bid == 5){

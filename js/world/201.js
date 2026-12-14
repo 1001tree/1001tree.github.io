@@ -502,7 +502,7 @@ addLayer("201", {
                 r = Math.floor(Math.random() * 100) + 1
                 if (r <= 50) player[this.layer].rb = player[this.layer].rb.times(2.5)
                 else {
-                    if (!hasUpgrade("201", 62)) plyaer[this.layer].gen = player[this.layer].gen.pow(0.8)
+                    if (!hasUpgrade("201", 62)) player[this.layer].gen = player[this.layer].gen.pow(0.8)
                 }
                 player[this.layer].engine = player[this.layer].engine.pow(this.cost())
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))

@@ -365,7 +365,7 @@ addLayer("502", {
             let { db, tb } = this.analyzeGrid()
 
             if (db.length == 0) {
-                this.click(chooseOneInArray.tb)
+                this.click(chooseOneInArray(tb))
                 return
             }
             this.click(chooseOneInArray(db))
@@ -374,7 +374,7 @@ addLayer("502", {
             let { db, tb } = this.analyzeGrid()
 
             if (db.length == 0) {
-                this.click(chooseOneInArray.tb)
+                this.click(chooseOneInArray(tb))
                 return
             }
 
@@ -402,7 +402,7 @@ addLayer("502", {
             }
 
             if (db.length == 0) {
-                this.click(chooseOneInArray.tb)
+                this.click(chooseOneInArray(tb))
                 return
             }
 
@@ -430,7 +430,7 @@ addLayer("502", {
             }
 
             if (db.length == 0) {
-                this.click(chooseOneInArray.tb)
+                this.click(chooseOneInArray(tb))
                 return
             }
 
@@ -458,7 +458,7 @@ addLayer("502", {
             }
 
             if (db.length == 0) {
-                this.click(chooseOneInArray.tb)
+                this.click(chooseOneInArray(tb))
                 return
             }
 

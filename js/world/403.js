@@ -45,6 +45,7 @@ addLayer("403", {
             let mret=layers[403].execute(c,ret)
             if (mret==ret) break
             else ret=mret
+            if (ret.length>1e6) return "*"
         }
         return ret
     },
@@ -174,7 +175,7 @@ addLayer("403", {
             display: "- 重试本关卡 -",
             unlocked() {return player[403].level!=0&&player[403].viewing==0},
             canClick: true,
-            onClick() {player[403].program=[];player[403].log="";player[403].extra=["","","","","","",""];player[403].s=[true,"",""]},
+            onClick() {player[403].program=[];player[403].log="";player[403].extra=layers[403].startData().extra;player[403].s=[true,"",""]},
             style() {return {"min-height":"88px","height":"88px","width":"112px","border-radius":"0px","color":"#1014A","background-color":"#A8FA77","border":"4px solid #255072"}}
         },
         14: {
@@ -698,9 +699,9 @@ addLayer("403", {
             unlocked() {return player[403].viewing!=0},
             canClick: true,
             onClick() {
-                if (player[403].autoSolution.length!=0){
-                    player[403].extra=player[403].autoSolution[player[403].viewing][1]
-                    player[403].program=player[403].autoSolution[player[403].viewing][0]
+                if ((player[403].autoSolution[player[403].viewing]||[]).length!=0){
+                    player[403].extra=[...player[403].autoSolution[player[403].viewing][1]]
+                    player[403].program=[...player[403].autoSolution[player[403].viewing][0]]
                     player[403].log="已加载自动存档"
                 }
                 else player[403].log="自动存档为空, 加载失败"
@@ -714,8 +715,8 @@ addLayer("403", {
             unlocked() {return player[403].viewing!=0},
             canClick() {return player[403].solution[player[403].viewing].length!=0},
             onClick() {
-                player[403].extra=player[403].solution[player[403].viewing][1]
-                player[403].program=player[403].solution[player[403].viewing][0]
+                player[403].extra=[...player[403].solution[player[403].viewing][1]]
+                player[403].program=[...player[403].solution[player[403].viewing][0]]
                 player[403].log="已加载自动存档"
                 player[403].viewing=0
             },
@@ -727,7 +728,7 @@ addLayer("403", {
             unlocked() {return player[403].viewing!=0},
             canClick: true,
             onClick() {
-                player[403].solution=player[403].autoSolution
+                player[403].solution=JSON.parse(JSON.stringify(player[403].autoSolution))
                 player[403].w=true
             },
             style() {return {"min-height":"80px","height":"80px","width":"600px","border-radius":"2px","color":"#10140A","background-color":"#8BCFF8","border":"1px solid #295476"}}

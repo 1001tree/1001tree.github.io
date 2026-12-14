@@ -167,6 +167,7 @@ addLayer("205", {
             return 0;
         },
         getCanClick(data, id) {
+            if (player[this.layer].end) return false
             if (data == 0) return true
             else if (player[this.layer].hand == 7) return true
             else return false

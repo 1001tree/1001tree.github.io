@@ -30,14 +30,14 @@ addLayer("105", {
         "ax^2+bx+c": {
             content: [
                 ["display-text", function () {
-                    return `你有 <h2 class = 'st5', style = 'font-family:Bahnschrift;text-shadow: 0 0 10px #2b00ffff'>${format(player['105'].points)}</h2> 点数,到达1e20完成世界.`
+                    return `你有 <h2 class = 'st5' style = 'font-family:Bahnschrift;text-shadow: 0 0 10px #2b00ffff'>${format(player['105'].points)}</h2> 点数,到达1e20完成世界.`
                 }],
                 "blank",
                 ["display-text", function () {
-                    return `<h2 class = 'st5', style = 'font-family:Bahnschrift;text-shadow: 0 0 20px #2b00ffff;font-size:40px'>${player['105'].cfunc}</h2>`
+                    return `<h2 class = 'st5' style = 'font-family:Bahnschrift;text-shadow: 0 0 20px #2b00ffff;font-size:40px'>${player['105'].cfunc}</h2>`
                 }],
                 ["display-text", function () {
-                    return `<h2 class = 'st5', style = 'font-family:Bahnschrift;text-shadow: 0 0 12px #2b00ffff;font-size:25px'>a=${format(player['105'].alpha)},b=${format(player['105'].beta)},c=${format(player['105'].ceta)},x=${format(player['105'].xeta)}</h2>`
+                    return `<h2 class = 'st5' style = 'font-family:Bahnschrift;text-shadow: 0 0 12px #2b00ffff;font-size:25px'>a=${format(player['105'].alpha)},b=${format(player['105'].beta)},c=${format(player['105'].ceta)},x=${format(player['105'].xeta)}</h2>`
                 }],
                 "blank",
                 "buyables",
@@ -46,7 +46,7 @@ addLayer("105", {
         "Upgrades": {
             content: [
                 ["display-text", function () {
-                    return `你有 <h2 class = 'st5', style = 'font-family:Bahnschrift;text-shadow: 0 0 10px #2b00ffff'>${format(player['105'].points)}</h2> 点数,每秒获得:`
+                    return `你有 <h2 class = 'st5' style = 'font-family:Bahnschrift;text-shadow: 0 0 10px #2b00ffff'>${format(player['105'].points)}</h2> 点数,每秒获得:`
                 }],
                 "blank",
                 "upgrades",
@@ -104,7 +104,7 @@ addLayer("105", {
                 return player['105'].points.gte(100)
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             cost: _D(100),
@@ -116,7 +116,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             cost(){
@@ -130,7 +130,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             cost(){
@@ -145,7 +145,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             cost(){
@@ -159,7 +159,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             effect(){return player['105'].points.add(1).log10().pow(3).div(25).max(1)},
@@ -175,7 +175,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             effect(){return Decimal.pow(1.1,getBuyableAmount("105",12).min(50)).max(1)},
@@ -191,7 +191,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             effect(){return player['105'].beta.add(1).ln().pow(2).div(10).add(1)},
@@ -207,7 +207,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             cost(){
@@ -221,7 +221,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             cost(){
@@ -235,7 +235,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             cost(){
@@ -249,7 +249,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             cost(){
@@ -263,7 +263,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             cost(){
@@ -277,7 +277,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             cost(){
@@ -296,7 +296,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             cost(){
@@ -310,7 +310,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             cost(){
@@ -324,7 +324,7 @@ addLayer("105", {
                 return player['105'].points.gte(this.cost())
             },
             style(){
-                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
+                if(this.canAfford() && (!hasUpgrade(this.layer,this.id))) return {background:"linear-gradient(in hsl 60deg,hsl(241, 100%, 50%),hsl(212, 100%, 50%),hsl(241, 100%, 50%))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#000000","border-color":"#002cddff"}
                 return {"height":"120px","width":"120px"}
             },
             cost(){
@@ -364,7 +364,7 @@ addLayer("105", {
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             style(){
-                if(this.canAfford()) return {"margin":"-1px","background":"linear-gradient(in hsl 60deg,hsla(241, 100%, 50%, 0.3),hsla(212, 100%, 50%, 0.3),hsla(241, 100%, 50%, 0.3))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff"}
+                if(this.canAfford()) return {"margin":"-1px","background":"linear-gradient(in hsl 60deg,hsla(241, 100%, 50%, 0.3),hsla(212, 100%, 50%, 0.3),hsla(241, 100%, 50%, 0.3))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff"}
                 return {"background":"linear-gradient(in hsl 60deg,hsla(0, 100%, 50%, 0.3),hsla(32, 100%, 50%, 0.3),hsla(0, 100%, 50%, 0.3))","margin":"-1px","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff","background-color":"#002cdd00"}
             }
         },
@@ -395,7 +395,7 @@ addLayer("105", {
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             style(){
-                if(this.canAfford()) return {"margin":"-1px","background":"linear-gradient(in hsl 60deg,hsla(241, 100%, 50%, 0.3),hsla(212, 100%, 50%, 0.3),hsla(241, 100%, 50%, 0.3))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff"}
+                if(this.canAfford()) return {"margin":"-1px","background":"linear-gradient(in hsl 60deg,hsla(241, 100%, 50%, 0.3),hsla(212, 100%, 50%, 0.3),hsla(241, 100%, 50%, 0.3))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff"}
                 return {"background":"linear-gradient(in hsl 60deg,hsla(0, 100%, 50%, 0.3),hsla(32, 100%, 50%, 0.3),hsla(0, 100%, 50%, 0.3))","margin":"-1px","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff","background-color":"#002cdd00"}
             }
         },
@@ -423,7 +423,7 @@ addLayer("105", {
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             style(){
-                if(this.canAfford()) return {"margin":"-1px","background":"linear-gradient(in hsl 60deg,hsla(241, 100%, 50%, 0.3),hsla(212, 100%, 50%, 0.3),hsla(241, 100%, 50%, 0.3))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff"}
+                if(this.canAfford()) return {"margin":"-1px","background":"linear-gradient(in hsl 60deg,hsla(241, 100%, 50%, 0.3),hsla(212, 100%, 50%, 0.3),hsla(241, 100%, 50%, 0.3))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff"}
                 return {"background":"linear-gradient(in hsl 60deg,hsla(0, 100%, 50%, 0.3),hsla(32, 100%, 50%, 0.3),hsla(0, 100%, 50%, 0.3))","margin":"-1px","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff","background-color":"#002cdd00"}
             }
         },
@@ -452,7 +452,7 @@ addLayer("105", {
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             style(){
-                if(this.canAfford()) return {"margin":"-1px","background":"linear-gradient(in hsl 60deg,hsla(241, 100%, 50%, 0.3),hsla(212, 100%, 50%, 0.3),hsla(241, 100%, 50%, 0.3))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff"}
+                if(this.canAfford()) return {"margin":"-1px","background":"linear-gradient(in hsl 60deg,hsla(241, 100%, 50%, 0.3),hsla(212, 100%, 50%, 0.3),hsla(241, 100%, 50%, 0.3))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff"}
                 return {"background":"linear-gradient(in hsl 60deg,hsla(0, 100%, 50%, 0.3),hsla(32, 100%, 50%, 0.3),hsla(0, 100%, 50%, 0.3))","margin":"-1px","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff","background-color":"#002cdd00"}
             }
         },
@@ -479,7 +479,7 @@ addLayer("105", {
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             style(){
-                if(this.canAfford()) return {"margin":"-1px","background":"linear-gradient(in hsl 60deg,hsla(241, 100%, 50%, 0.3),hsla(212, 100%, 50%, 0.3),hsla(241, 100%, 50%, 0.3))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff"}
+                if(this.canAfford()) return {"margin":"-1px","background":"linear-gradient(in hsl 60deg,hsla(241, 100%, 50%, 0.3),hsla(212, 100%, 50%, 0.3),hsla(241, 100%, 50%, 0.3))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff"}
                 return {"background":"linear-gradient(in hsl 60deg,hsla(0, 100%, 50%, 0.3),hsla(32, 100%, 50%, 0.3),hsla(0, 100%, 50%, 0.3))","margin":"-1px","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff","background-color":"#002cdd00"}
             }
         },
@@ -507,7 +507,7 @@ addLayer("105", {
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             style(){
-                if(this.canAfford()) return {"margin":"-1px","background":"linear-gradient(in hsl 60deg,hsla(241, 100%, 50%, 0.3),hsla(212, 100%, 50%, 0.3),hsla(241, 100%, 50%, 0.3))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff"}
+                if(this.canAfford()) return {"margin":"-1px","background":"linear-gradient(in hsl 60deg,hsla(241, 100%, 50%, 0.3),hsla(212, 100%, 50%, 0.3),hsla(241, 100%, 50%, 0.3))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff"}
                 return {"background":"linear-gradient(in hsl 60deg,hsla(0, 100%, 50%, 0.3),hsla(32, 100%, 50%, 0.3),hsla(0, 100%, 50%, 0.3))","margin":"-1px","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff","background-color":"#002cdd00"}
             }
         },
@@ -534,7 +534,7 @@ addLayer("105", {
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             style(){
-                if(this.canAfford()) return {"margin":"-1px","background":"linear-gradient(in hsl 60deg,hsla(241, 100%, 50%, 0.3),hsla(212, 100%, 50%, 0.3),hsla(241, 100%, 50%, 0.3))","background-size": "200% auto","background-clip":"broder-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff"}
+                if(this.canAfford()) return {"margin":"-1px","background":"linear-gradient(in hsl 60deg,hsla(241, 100%, 50%, 0.3),hsla(212, 100%, 50%, 0.3),hsla(241, 100%, 50%, 0.3))","background-size": "200% auto","background-clip":"border-box","-webkit-background-clip": "border-box","animation": "rainbow 3s linear infinite","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff"}
                 return {"background":"linear-gradient(in hsl 60deg,hsla(0, 100%, 50%, 0.3),hsla(32, 100%, 50%, 0.3),hsla(0, 100%, 50%, 0.3))","margin":"-1px","height":"120px","width":"120px","color":"#fff","border-color":"#002cddff","background-color":"#002cdd00"}
             }
         },
