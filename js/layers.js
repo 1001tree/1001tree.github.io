@@ -149,7 +149,7 @@ addLayer("ach", {
     resource: "成就",
     color: "#f2d87b",
     update(diff) {
-        if (player[501].lose) {
+        if (player._501.lose) {
             options.truechallenger = -1
         }
 

@@ -106,7 +106,7 @@ var doNotCallTheseFunctionsEveryTick = ['resetGame', 'getPrice', 'getEffect', 'e
 	'clickwallReset', 'checkHash', 'nextHash', "getBoard", "getValue", 'next', 'getZKopt', 'pgen_301',
 	"resetgrid", "getWrongPage", "getRandomcode", "analyzeGrid", 'getTickTime', 'getZKText', 'getlyrPoints',
 	"getSomeText", "getRandomProblem", "randomProblem", "normalEndGame", 'mult', 'machineRoll', 'dolyrReset',
-	"xytoid", "idtoxy", "face", "getArrow", "click", 'calcbase', 'calcmul', 'doMovement', 'getBoost', 'calclyyrBoost',
+	"xytoid", "idtoxy", "face", "getArrow", "click", 'calcbase', 'calcmul', 'doMovement', 'getBoost', 'calclyrBoost',
 	'getTarget', 'checkHash', 'keyList', 'getPoint', 'getMulPoint', 'getMulMulti', 'pGen', 'calcX', 'calcA',
 	'updateGrid', 'numGen', 'mergeGrid', 'canMerge', 'canMax', 'noReset', 'res', 'tar', 'pointsGain', 'getMetaPoints',
 	'getMulPower', 'getMulGetPoint', 'getChallenge', 'subpower', 'm2effect', 'udClear', 'switchGrid', 'calcC', 'calcB',

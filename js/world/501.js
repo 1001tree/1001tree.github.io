@@ -146,20 +146,16 @@ addLayer("501", {
     getLoseText() {
         s = player._501.stage
         if (player._501.trig[1]) {
-            player._501.started = false
             return `你输了,因为点击了其他的按钮`
         }
         if (player._501.trig[2]) {
-            player._501.started = false
             return `你输了,因为未能在限定时间内点击按钮`
         }
         if (player._501.trig[3]) {
-            player._501.started = false
             if (s.eq(5)) return `你输了,你点的是<b style="color:#EE8800">橙色</b>而不是<b style="color:#DDDD00">黄色</b>的按钮`
             if (s.eq(12)) return `你输了,你点的是<b style="color:#0000FD">#0000FD</b>而不是<b style="color:#0000FF">#0000FF</b>的按钮`
         }
         if (player._501.trig[4]) {
-            player._501.started = false
             if (s.eq(6)) return `你输了,这里没有白色的<b style="color:#FFFFFF">按钮</b>,它们是黑色的`
             if (s.eq(8)) return `你输了,你的鼠标累死了,为什么不歇着呢`
             if (s.eq(10)) return `你输了,因为点的按钮不是<b style="color:#00000000">透明</b>的`
@@ -169,36 +165,28 @@ addLayer("501", {
             if (s.eq(20)) return `你输了,因为点击了错误的按钮,加油,胜利只差一步!!!`
         }
         if (player._501.trig[5]) {
-            player._501.started = false
             return `你输了,但你本不应该看到这句话,也许你开挂了吧,给你一个成就`
         }
         if (player._501.trig[6]) {
-            player._501.started = false
             return `你输了,这里没有<b style="color:#FFFFFF">任何东西</b>,它们是按钮,而且你没有点完`
         }
         if (player._501.trig[8]) {
-            player._501.started = false
             return `你输了,有些时候要细心观察,刚刚很明显就是有些时候,但你没有`
         }
         if (player._501.trig[9] && s.eq(13)) {
-            player._501.started = false
             return `你输了,捷径会使人忘却规则,而规则写的很清楚`
         }
         if (!player._501.trig[10] && s.eq(15)) {
-            player._501.started = false
             return `你输了,遵守不合理的规则就是要依靠捷径的力量`
         }
         if (player._501.trig[11]) {
-            player._501.started = false
             player.subtabs[this.layer].mainTabs = "AprilFools"
             return `你输了,因为点击了假按钮!`
         }
         if (player._501.trig[12]) {
-            player._501.started = false
             return `你输了,请遵循指示!`
         }
         if (player._501.trig[14]) {
-            player._501.started = false
             return `你输了,如果你真的不会的话,就去找开发者退款吧!`
         }
     },

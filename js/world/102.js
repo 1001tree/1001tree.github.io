@@ -87,7 +87,7 @@ addLayer("102", {
                 }
             }
         }
-        if (Math.random() < 0.0005) {
+        if (hasMilestone(this.layer, 10) && Math.random() < 0.0005) {
             this.next()
             player[this.layer].points = player[this.layer].points.add(_D(64).mul(getMilestoneEffect(this.layer, 9, 1)))
         }

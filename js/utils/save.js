@@ -330,7 +330,7 @@ function importSave(imported = undefined, forced = false) {
 		player.global.import = true;
 		fixSave();
 		versionCheck();
-		NaNcheck(save)
+		NaNcheck(player)
 		save();
 		window.location.reload();
 	} catch (e) {
@@ -378,7 +378,7 @@ var saveInterval = setInterval(function () {
 }, 5000);
 
 window.onbeforeunload = () => {
-	if (player.autosave) {
+	if (options.autosave) {
 		save();
 	}
 };

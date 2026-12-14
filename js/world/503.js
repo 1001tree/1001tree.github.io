@@ -58,7 +58,7 @@ addLayer("503", {
             ["display-text", function () {
                 return (!player['503'].started) ? `你输了,请重新开始游戏!` : player['503'].wd?`<b style = "color: #e5ff00ff;rtext-shadow: 2px 2px 5px #f6ff00ff">当前处于无敌状态!</b>` : ``
             }],
-            "balnk",
+            "blank",
             ['bar',1],
             "grid",
             ['clickables',[1]],
@@ -145,8 +145,12 @@ addLayer("503", {
                 }
                 player['503'].grid[i]=_D0
             }else if(player['503'].grid[i].neq(0)){
-                player['503'].grid[x*100+y-1]=player['503'].grid[i]
-                player['503'].grid[i]=_D0
+                if(y-1<1){
+                    player['503'].grid[i]=_D0
+                }else{
+                    player['503'].grid[x*100+y-1]=player['503'].grid[i]
+                    player['503'].grid[i]=_D0
+                }
             }
         }
     },

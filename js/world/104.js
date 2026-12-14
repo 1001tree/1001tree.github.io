@@ -40,7 +40,7 @@ addLayer("104", {
                 ["display-text", function () {
                     return `你本局的分数是 <h2 class = 'nmpt'>${formatWhole(player['104'].score)}</h2>,你进行了 <h2 class = 'nmpt'>${formatWhole(player['104'].merge)}</h2> 次合成`
                 }],
-                "blank"
+                "blank",
                 ["display-text", function () {
                     return `W,A,S,D移动方块, L放弃游戏`
                 }],
@@ -82,6 +82,7 @@ addLayer("104", {
         }
     },
     doMovement(fx) {
+        if (!getGridData('main', this.layer) || player.pause[this.layer]) return
         if (player['104'].losetrig) return
         player['104'].canmove = false
         layers['104'].updateGrid(fx)
@@ -348,11 +349,12 @@ addLayer("104", {
             if (t1.eq(-9) || t.eq(-9)) continue
             if (t.eq(-7) && t1.eq(-7)) {
                 player['104'].canmove = true
-                for (j = 1; j <= 4; j++) {
+                let N = 5 + player['104'].t5 + player['104'].t6
+                for (j = 1; j <= N; j++) {
                     if (player['104'].grid[j * 100 + y].neq(0)) player['104'].cnt--
                     player['104'].grid[j * 100 + y] = _D0
                 }
-                for (j = 1; j <= 4; j++) {
+                for (j = 1; j <= N; j++) {
                     if (player['104'].grid[x * 100 + j].neq(0)) player['104'].cnt--
                     player['104'].grid[x * 100 + j] = _D0
                 }
@@ -365,7 +367,8 @@ addLayer("104", {
                     player['104'].grid[i] = _D0
                     player['104'].cnt -= 2
                 } else {
-                    player['104'].grid[z] = player['104'].grid[z].times(r)
+                    let cur = player['104'].grid[z]
+                    player['104'].grid[z] = cur.lt(0) ? cur : cur.times(r)
                     player['104'].grid[i] = _D0
                     if (t.neq(0)) player['104'].cnt--
                 }

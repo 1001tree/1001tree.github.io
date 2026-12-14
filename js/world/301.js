@@ -189,9 +189,8 @@ addLayer("301", {
             style() {
                 let l = player['301'].level
                 let style = { "height": "150px", "width": "150px" }
-                let s1 = ""
-                style.color = ('rgb(' + s + ')')
-                s = `${Math.min(255, l * 10)},${Math.max(0, 255 - l * 10)},0`
+                let s = `${Math.min(255, l * 10)},${Math.max(0, 255 - l * 10)},0`
+                style.color = (`rgb(` + s + `)`)
                 style.borderColor = (`rgb(` + s + `)`)
                 if (getBuyableAmount(this.layer, this.id).gt(24)) {
                     style.backgroundColor = (`rgb(` + s + `)`)

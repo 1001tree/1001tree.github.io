@@ -48,7 +48,7 @@ function define505() {
                             player[this.layer].seed = Date.now()
                         }
 
-                        if (buyableEffect(this.layer, 31)) player.subtabs[this.layer].fox = randomBetween(0, layer505)
+                        if (buyableEffect(this.layer, 31)) player.subtabs[this.layer].fox = randomBetween(1, layer505)
 
                         if (player[505].clca == this.id && buyableEffect(this.layer, 2)) {
                             player[this.layer].clcpo = player[this.layer].clcpo.add(1)
