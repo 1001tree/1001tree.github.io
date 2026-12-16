@@ -111,10 +111,43 @@ function define10102() {
     }
 }
 
+let cheapcache10102 = { n: -1, v: [] }
+
+function cheapbtn10102(slot) {
+    return {
+        title() { let u = cheap10102()[slot]; return u ? `${u.name}` : "-" },
+        display() { let u = cheap10102()[slot]; return u ? `${formatWhole(u.c)}` : "" },
+        canClick() { let u = cheap10102()[slot]; return !!u && player[10102].points.gte(u.c) },
+        onClick() { let u = cheap10102()[slot]; if (u) buyUpgrade(10102, u.id) },
+        unlocked() { return !!cheap10102()[slot] },
+        style: { minHeight: "34px", width: "67px" }
+    }
+}
+
+function cheap10102() {
+    let n = player[10102].upgrades.length
+    if (cheapcache10102.n === n) return cheapcache10102.v
+    let owned = new Set(player[10102].upgrades.map(x => Number(x)))
+    let out = []
+    for (let i = 0; i < layer10102; i++) {
+        for (let j = 0; j <= i; j++) {
+            let id = xytoid(j, i)
+            if (owned.has(id)) continue
+            let ok = i == 0 || (j == 0 && owned.has(xytoid(0, i - 1))) || (j == i && owned.has(xytoid(i - 1, i - 1))) || (j > 0 && j < i && owned.has(xytoid(j, i - 1)) && owned.has(xytoid(j - 1, i - 1)))
+            if (!ok) continue
+            out.push({ name: id, id: id, c: upgradescost10102[i][j] })
+        }
+    }
+    out.sort((a, b) => a.c - b.c)
+    out = out.slice(0, 5)
+    cheapcache10102 = { n: n, v: out }
+    return out
+}
+
 addLayer("10102", {
     symbol: "🔺",
     resource: "乾狐离光",
-    color: "#36dccb",
+    color: "#b03a4e",
     update(diff) {
         if (player.pause[this.layer]) return
         player[this.layer].points = player[this.layer].points.add(layers[this.layer].getPoint().mul(diff))
@@ -155,6 +188,8 @@ addLayer("10102", {
         fox: {
             upgrades: {
                 content: [
+                    ["row", [["clickable", 901], ["clickable", 902], ["clickable", 903], ["clickable", 904], ["clickable", 905]]],
+                    "blank",
                     ...upgradesformat10102
                 ],
                 style: {
@@ -179,6 +214,9 @@ addLayer("10102", {
         }
     },
     upgrades: upgrades10102,
+    clickables: {
+        901: cheapbtn10102(0), 902: cheapbtn10102(1), 903: cheapbtn10102(2), 904: cheapbtn10102(3), 905: cheapbtn10102(4),
+    },
     bars: {
         foxbar: {
             direction: RIGHT,

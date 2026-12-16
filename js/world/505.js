@@ -20,7 +20,7 @@ function define505() {
                 let id = i * 10000 + j * 100 + k
                 upgrades505[id] = {
                     fullDisplay() {
-                        if (player[505].clca == this.id && buyableEffect(this.layer, 2)) return `<h2>imcrack<h2>`
+                        if (clcas505().indexOf(Number(this.id)) >= 0 && buyableEffect(this.layer, 2)) return `<h2>imcrack<h2>`
                         else return `<h2>upgrade<h2>`
 
                     },
@@ -50,7 +50,7 @@ function define505() {
 
                         if (buyableEffect(this.layer, 31)) player.subtabs[this.layer].fox = randomBetween(1, layer505)
 
-                        if (player[505].clca == this.id && buyableEffect(this.layer, 2)) {
+                        if (clcas505().indexOf(Number(this.id)) >= 0 && buyableEffect(this.layer, 2)) {
                             player[this.layer].clcpo = player[this.layer].clcpo.add(1)
                             player[this.layer].power = player[this.layer].power.add(buyableEffect(this.layer, 103).mul(_D1.sub(buyableEffect(this.layer, 42))))
                             makeParticles({
@@ -67,10 +67,24 @@ function define505() {
                             }, 1)
                         }
 
-                        player[this.layer].clca = rdupgid505()
+                        player[this.layer].clca = genclca505()
 
                         if (_DR().lt(buyableEffect(this.layer, 99))) {
                             player[this.layer].complete = true
+                        }
+
+                        if (_DR().lt(buyableEffect(this.layer, 41))) {
+                            let owned = new Set(player[this.layer].upgrades)
+                            let n41 = getBuyableAmount(this.layer, 41).toNumber()
+                            for (let t = 0; t < n41; t++) {
+                                for (let k = 0; k < 50; k++) {
+                                    let gid = rdupgid505()
+                                    if (owned.has(gid)) continue
+                                    owned.add(gid)
+                                    player[this.layer].upgrades.push(gid)
+                                    break
+                                }
+                            }
                         }
                     }
                 }
@@ -88,13 +102,15 @@ function define505() {
                 ...tab],
             style: { width: "1340px", height: "760px" },
             prestigeNotify() {
-                return buyableEffect(505, 2) && (Math.floor(player[505].clca / 10000) + 1 == i + 1)
+                if (!buyableEffect(505, 2)) return false
+                for (const cid of clcas505()) if (Math.floor(cid / 10000) + 1 == i + 1) return true
+                return false
             }
         }
     }
 
     buytree505 = [
-        [1, 2, 3], [11, 21, 31], [12, 42, 22, 32], [99]
+        [1, 2, 3], [11, 21, 31], [12, 42, 22, 32], [99], [41, 51, 61, 71]
     ]
 
     buyable505 = {
@@ -294,6 +310,70 @@ function define505() {
             },
             branches: [],
         },
+        41: {
+            title() { return `塞堵之墙 等级${formatWhole(getBuyableAmount(this.layer, this.id))}` },
+            display() {
+                return `购买升级 ${formatPersent(this.effect())} 概率占掉 ${formatWhole(getBuyableAmount(this.layer, this.id))} 个格子(不给点数)
+                难度价值 ${formatWhole(this.diff())}`
+            },
+            effect(x) { return x.div(x.add(9)) },
+            unlocked() { return player[this.layer].diffh.gte(38) },
+            purchaseLimit() {
+                return Decimal.min(Decimal.floor(player[this.layer].diffh.sub(36).div(2)), 10)
+            },
+            diff() {
+                return getBuyableAmount(this.layer, this.id)
+            },
+            branches: [],
+        },
+        51: {
+            title() { return `稀薄之墙 等级${formatWhole(getBuyableAmount(this.layer, this.id))}` },
+            display() {
+                return `夸嚓格减少 ${formatWhole(buyableEffect(this.layer, 51))}
+                难度价值 ${formatWhole(this.diff())}`
+            },
+            effect(x) { return Decimal.floor(x.mul(2.5)) },
+            unlocked() { return player[this.layer].diffh.gte(42) },
+            purchaseLimit() {
+                return Decimal.min(Decimal.floor(player[this.layer].diffh.sub(40).div(2)), 10)
+            },
+            diff() {
+                return getBuyableAmount(this.layer, this.id).mul(2)
+            },
+            branches: [],
+        },
+        61: {
+            title() { return `哑火之墙 等级${formatWhole(getBuyableAmount(this.layer, this.id))}` },
+            display() {
+                return `夸嚓点击器概率 x3/(3+${formatWhole(getBuyableAmount(this.layer, this.id))})
+                难度价值 ${formatWhole(this.diff())}`
+            },
+            effect(x) { return _D(3).div(x.add(3)) },
+            unlocked() { return player[this.layer].diffh.gte(46) },
+            purchaseLimit() {
+                return Decimal.min(Decimal.floor(player[this.layer].diffh.sub(44).div(2)), 10)
+            },
+            diff() {
+                return getBuyableAmount(this.layer, this.id)
+            },
+            branches: [],
+        },
+        71: {
+            title() { return `重压之墙 等级${formatWhole(getBuyableAmount(this.layer, this.id))}` },
+            display() {
+                return `转生需求 x${format(this.effect())}
+                难度价值 ${formatWhole(this.diff())}`
+            },
+            effect(x) { return _D1.add(x.pow(0.5).div(10)) },
+            unlocked() { return player[this.layer].diffh.gte(50) },
+            purchaseLimit() {
+                return Decimal.min(Decimal.floor(player[this.layer].diffh.sub(48).div(2)), 10)
+            },
+            diff() {
+                return getBuyableAmount(this.layer, this.id).mul(2)
+            },
+            branches: [],
+        },
     }
 
     Object.keys(buyable505).forEach(key => {
@@ -397,21 +477,44 @@ function rdupgid505() {
     return 10000 * randomBetween(0, layer505 - 1) + 100 * randomBetween(0, layer505 - 1) + randomBetween(0, layer505 - 1)
 }
 
+function clcas505() {
+    let c = player[505].clca
+    return Array.isArray(c) ? c : [c ? c : 0]
+}
+
+function genclca505() {
+    let n = Math.max(1, Decimal.floor(player[505].diffn.div(2)).sub(buyableEffect(505, 51)).toNumber())
+    let owned = new Set(player[505].upgrades)
+    let out = []
+    for (let t = 0; t < n * 50 && out.length < n; t++) {
+        let id = rdupgid505()
+        if (owned.has(id)) continue
+        owned.add(id)
+        out.push(id)
+    }
+    return out.length ? out : [rdupgid505()]
+}
+
+function need505() {
+    return buyableEffect(505, 1).mul(_D1.add(getBuyableAmount(505, 71).pow(0.5).div(10)))
+}
+
 addLayer("505", {
     symbol: "🆘",
     resource: "升级",
     color: "#d44",
     update(diff) {
         if (!getGridData('main', this.layer)) return
+        if (!Array.isArray(player[this.layer].clca)) player[this.layer].clca = [player[this.layer].clca]
         player[this.layer].power = Decimal.max(0, player[this.layer].power.sub(buyableEffect(this.layer, 12).mul(diff)))
 
         player[this.layer].time += diff
         if (player[this.layer].power.neq(0)) {
             while (player[this.layer].time > 0.05) {
-                if (_DR().lt(buyableEffect(this.layer, 101))) {
+                if (_DR().lt(buyableEffect(this.layer, 101).mul(buyableEffect(this.layer, 61)))) {
                     let id
                     if (_DR().gt(buyableEffect(this.layer, 102))) id = rdupgid505()
-                    else id = player[this.layer].clca
+                    else id = chooseOneInArray(clcas505())
                     buyUpgrade(this.layer, id)
                 }
                 player[this.layer].time = Math.min(1, player[this.layer].time - 0.05)
@@ -430,7 +533,7 @@ addLayer("505", {
             diffh: _D0,
             diffn: _D1,
             complete: false,
-            clca: 0,
+            clca: [0],
             seed: 0,
             time: 0,
         }
@@ -441,7 +544,7 @@ addLayer("505", {
         "新世代晋级": {
             content: [["microtabs", "pre"]], style: { width: "1340px" },
             prestigeNotify() {
-                return player[505].power.gte(buyableEffect(505, 1)) && player[505].diffn.gt(player[505].diffh)
+                return player[505].power.gte(need505()) && player[505].diffn.gt(player[505].diffh)
             }
         },
         "夸嚓力量": { content: [["microtabs", "clc"]], style: { width: "1340px" }, unlocked() { return buyableEffect(505, 2) } },
@@ -517,10 +620,10 @@ addLayer("505", {
             width: 1280,
             height: 20,
             progress() {
-                return buyableEffect(this.layer, 1).eq(0) ? 1 : player[this.layer].power.div(buyableEffect(this.layer, 1))
+                return need505().eq(0) ? 1 : player[this.layer].power.div(need505())
             },
             display() {
-                return `<span class="nmpt" style="text-shadow:1px 1px 0 #000;">${formatPersent(buyableEffect(this.layer, 1).eq(0) ? 1 : player[this.layer].power.div(buyableEffect(this.layer, 1)))} - ${format(player[this.layer].power)} / ${formatWhole(buyableEffect(this.layer, 1))} 升级 直到转生</span>`
+                return `<span class="nmpt" style="text-shadow:1px 1px 0 #000;">${formatPersent(need505().eq(0) ? 1 : player[this.layer].power.div(need505()))} - ${format(player[this.layer].power)} / ${formatWhole(need505())} 升级 直到转生</span>`
             },
             fillStyle: {
                 backgroundColor: "#877edf"
@@ -645,11 +748,11 @@ addLayer("505", {
             title() {
                 return `从死亡旋转到活着<br>
                 将你的最高通关难度变为 ${formatWhole(Decimal.max(player[this.layer].diffn, player[this.layer].diffh))}<br>
-                需求 ${formatWhole(buyableEffect(this.layer, 1))} 升级`
+                需求 ${formatWhole(need505())} 升级`
             },
             unlocked() { return true },
             canClick() {
-                return player[this.layer].power.gte(buyableEffect(this.layer, 1).sub(0.5))
+                return player[this.layer].power.gte(need505().sub(0.5))
             },
             onClick() {
                 layers[this.layer].prestige(true)

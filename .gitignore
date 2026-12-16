@@ -1,3 +1,10 @@
 js/world/303org.js
 /.vscode
 .vscode/settings.json
+_analysis/
+_tests/
+world-metrics.csv
+一千零一树-*.md
+assets/ui-main.png
+save_fixed.txt
+test_*.html

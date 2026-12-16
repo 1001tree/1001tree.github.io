@@ -175,6 +175,44 @@ function define10103() {
     }
 }
 
+let cheapcache10103 = { n: -1, v: [] }
+
+function cheapbtn10103(slot) {
+    return {
+        title() { let u = cheap10103()[slot]; return u ? `${u.name}` : "-" },
+        display() { let u = cheap10103()[slot]; return u ? `${formatWhole(u.c)}` : "" },
+        canClick() { let u = cheap10103()[slot]; return !!u && player[10103].points.gte(u.c) },
+        onClick() { let u = cheap10103()[slot]; if (u) buyUpgrade(10103, u.id) },
+        unlocked() { return !!cheap10103()[slot] },
+        style: { minHeight: "34px", width: "67px" }
+    }
+}
+
+function bonus10103() {
+    let p = player[10102].milestones.length / 40
+    return _D1.add(_D(p * p))
+}
+
+function cheap10103() {
+    let n = player[10103].upgrades.length
+    if (cheapcache10103.n === n) return cheapcache10103.v
+    let owned = new Set(player[10103].upgrades.map(x => Number(x)))
+    let out = []
+    for (let i = 0; i < layer10103; i++) {
+        for (let j = 0; j < layer10103; j++) {
+            let id = xytoid(j, i)
+            if (owned.has(id)) continue
+            let ok = i + j == 0 || (j == 0 && owned.has(xytoid(j, i - 1))) || (i == 0 && owned.has(xytoid(j - 1, i))) || (i > 0 && j > 0 && owned.has(xytoid(j, i - 1)) && owned.has(xytoid(j - 1, i)))
+            if (!ok) continue
+            out.push({ name: id, id: id, c: upgradescost10103[i][j] })
+        }
+    }
+    out.sort((a, b) => a.c - b.c)
+    out = out.slice(0, 5)
+    cheapcache10103 = { n: n, v: out }
+    return out
+}
+
 addLayer("10103", {
     symbol: "🟪",
     resource: "User incremental",
@@ -184,7 +222,7 @@ addLayer("10103", {
         player[this.layer].points = player[this.layer].points.add(layers[this.layer].getPoint().mul(diff))
     },
     getPoint() {
-        return _D(3725).pow(player[10103].power.div(400)).mul(_D(372559).pow(player[10103].milestone.div(70 - 5)))
+        return _D(3725).pow(player[10103].power.div(400)).mul(_D(372559).pow(player[10103].milestone.div(70 - 5))).mul(bonus10103())
     },
     startData() {
         return {
@@ -204,6 +242,7 @@ addLayer("10103", {
                 你被动地获得User incremental为 <h2 class="nmpt">${format(layers[this.layer].getPoint())}</h2> 在每/秒<br>
                 `
         }],
+        ["display-text", function () { return `里程碑加成 ×${format(bonus10103())}` }],
         ["bar", "foxbar"],
         ["bar", "stonebar"],
         ["bar", "pointbar"],
@@ -223,6 +262,8 @@ addLayer("10103", {
         fox: {
             upgrades: {
                 content: [
+                    ["row", [["clickable", 901], ["clickable", 902], ["clickable", 903], ["clickable", 904], ["clickable", 905]]],
+                    "blank",
                     ...upgradesformat10103
                 ],
                 style: {
@@ -247,6 +288,9 @@ addLayer("10103", {
         }
     },
     upgrades: upgrades10103,
+    clickables: {
+        901: cheapbtn10103(0), 902: cheapbtn10103(1), 903: cheapbtn10103(2), 904: cheapbtn10103(3), 905: cheapbtn10103(4),
+    },
     bars: {
         foxbar: {
             direction: RIGHT,

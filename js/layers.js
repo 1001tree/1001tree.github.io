@@ -797,7 +797,7 @@ addLayer("extra", {
     type: "none",
     tabFormat: [
         ["tree", [
-            ['10102', '10103',],
+            ['10102', '10103', '10104'],
         ]],
     ],
     tooltip: "Extra Zone",
