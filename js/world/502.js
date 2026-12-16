@@ -391,7 +391,7 @@ addLayer("502", {
                 }
             }
 
-            this.click(bestCell)
+            if (bestCell !== null) this.click(bestCell)
         },
         ai7() {
             let { db, tb } = this.analyzeGrid()
@@ -419,7 +419,7 @@ addLayer("502", {
                 }
             }
 
-            this.click(bestCell)
+            if (bestCell !== null) this.click(bestCell)
         },
         ai8() {
             let { db, tb } = this.analyzeGrid()
@@ -447,7 +447,7 @@ addLayer("502", {
                 }
             }
 
-            this.click(bestCell)
+            if (bestCell !== null) this.click(bestCell)
         },
         ai9() {
             let { db, tb } = this.analyzeGrid()
@@ -475,9 +475,10 @@ addLayer("502", {
                 }
             }
 
-            this.click(bestCell)
+            if (bestCell !== null) this.click(bestCell)
         },
         click(id) {
+            if (id === undefined || id === null || !isFinite(id)) return
             let xy = this.idtoxy(id)
             let d = this.getValue(xy, player[502].board)
 
