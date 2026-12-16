@@ -48,7 +48,9 @@ addLayer("104", {
                     return (player['104'].trig) ? `蓝色的规则可随时启用或关闭, 红色的规则只能在游戏开始之前调整!` : `完成世界来解锁其他规则!`
                 }],
                 ["display-text", function () {
-                    return (player['104'].losetrig) ? `你输了, 请重新开始一盘游戏!` : ``
+                    if (!player['104'].losetrig) return ``
+                    if (player['104'].maxx.gte(1) || player['104'].merge.gte(1)) return `你输了, 请重新开始一盘游戏!`
+                    return `点 "重开" 按钮开始新的一局`
                 }],
                 "blank",
                 "blank",
