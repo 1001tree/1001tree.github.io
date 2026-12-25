@@ -36,7 +36,7 @@ const UPGRADES = {
     53: { title: '安全词', desc: '削弱难度惩罚', cost: 32 },
     54: { title: '集中精力', desc: '合成获得的点数降低50%，但每次合成加成6点的1基础分和0.01基础分倍率', cost: 21 },
     55: { title: '资产清算', desc: '将分数清零', cost: 4, onPurchase() { state.score = 0; } },
-    56: { title: '完成世界', desc: '完成世界并获得1梦力', cost: 30, onPurchase() { state.worldDone = true; } },
+    56: { title: '第二次机会', desc: '第一次死局时，清除盘面上所有数字', cost: 137 },
 };
 const UPGRADE_IDS = Object.keys(UPGRADES).map(Number);
 
@@ -55,7 +55,7 @@ function blankState() {
         mult: [0, 0, 1],
         upgrades: [],
         offer: [],
-        worldDone: false,
+        worldUsed: false,
     };
 }
 
@@ -175,7 +175,7 @@ function start() {
     state.round = 0;
     state.end = false;
     state.upgrades = [];
-    state.worldDone = false;
+    state.worldUsed = false;
     switchUpgrade();
     beginRecord();
     save();
@@ -468,8 +468,15 @@ function checkboard(id, inround = false) {
         if (!isBoardFull) break;
     }
     if (isBoardFull && !state.end) {
-        state.end = true;
-        window.dispatchEvent(new CustomEvent('dashu:gameover', { detail: { score: state.score, round: state.round } }));
+        if (hasUpgrade(56) && !state.worldUsed) {
+            // 第二次机会：第一次死局 → 清空盘面所有数字，继续游戏（仅一次）
+            state.worldUsed = true;
+            for (let sy = 0; sy < SIZE; sy++) for (let sx = 0; sx < SIZE; sx++) state.board[sy][sx] = 0;
+            window.dispatchEvent(new CustomEvent('dashu:worldcleared'));
+        } else {
+            state.end = true;
+            window.dispatchEvent(new CustomEvent('dashu:gameover', { detail: { score: state.score, round: state.round } }));
+        }
     }
 }
 
@@ -516,7 +523,7 @@ function snapState() {
         s: state.score, p: state.points, c: state.combo, g: state.getscore, r: state.round,
         bs: state.basic.slice(), bm: state.bmult.slice(), m: state.mult.slice(),
         u: state.upgrades.slice(), o: state.offer.slice(),
-        e: state.end ? 1 : 0, w: state.worldDone ? 1 : 0
+        e: state.end ? 1 : 0, w: state.worldUsed ? 1 : 0
     };
 }
 
