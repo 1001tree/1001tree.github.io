@@ -5,7 +5,7 @@
     // GitHub Pages 是纯静态托管，没有 /api 后端：访问 *.github.io 时自动跳到真正的服务器
     if (/(^|\.)github\.io$/i.test(location.hostname)) {
         var rel = location.pathname.replace(/^\/dashu-road(?=\/|$)/, '') || '/';
-        location.replace('http://185.243.43.245' + rel + location.search + location.hash);
+        location.replace('https://185-243-43-245.sslip.io' + rel + location.search + location.hash);
         return;
     }
 

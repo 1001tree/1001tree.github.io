@@ -4,6 +4,7 @@
 // 用法: node server.js        （PORT 环境变量可改端口，默认 80）
 
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -297,12 +298,38 @@ async function api(req, res, p) {
     return sendJson(res, 404, { ok: false, error: 'not found' });
 }
 
-/* ---------------- HTTP 入口 ---------------- */
+/* ---------------- HTTP / HTTPS 入口 ---------------- */
 
-const server = http.createServer(function (req, res) {
+const TLS_DIR = path.join(DATA_DIR, 'tls');
+let hasTls = false;
+try {
+    hasTls = fs.existsSync(path.join(TLS_DIR, 'privkey.pem')) && fs.existsSync(path.join(TLS_DIR, 'fullchain.pem'));
+} catch (e) { hasTls = false; }
+
+function handle(req, res) {
     const url = new URL(req.url, 'http://localhost');
     const p = url.pathname;
     try {
+        if (p.indexOf('/.well-known/acme-challenge/') === 0) {
+            const token = p.slice('/.well-known/acme-challenge/'.length);
+            if (/^[A-Za-z0-9_-]+$/.test(token)) {
+                try {
+                    const txt = fs.readFileSync(path.join(DATA_DIR, 'acme', token), 'utf8').trim();
+                    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Length': Buffer.byteLength(txt) });
+                    res.end(txt); return;
+                } catch (e) { }
+            }
+            res.writeHead(404); res.end('404'); return;
+        }
+
+        if (!req.socket.encrypted && hasTls) {
+            const hostOnly = String(req.headers.host || '').split(':')[0];
+            if (hostOnly === '185.243.43.245') {
+                res.writeHead(302, { Location: 'https://185-243-43-245.sslip.io' + req.url });
+                res.end(); return;
+            }
+        }
+
         if (p.indexOf('/api/') === 0) { api(req, res, p); return; }
 
         if (p === '/favicon.ico') { res.writeHead(204); res.end(); return; }
@@ -322,9 +349,23 @@ const server = http.createServer(function (req, res) {
         log('ERROR', req.method, p, String(e && e.stack || e));
         try { res.writeHead(500, { 'Content-Type': 'text/plain' }); res.end('500'); } catch (e2) { }
     }
-});
+}
 
+const server = http.createServer(handle);
 server.listen(PORT, function () {
     log('listening on', PORT);
     console.log('dashu-road server listening on http://0.0.0.0:' + PORT);
 });
+
+if (hasTls) {
+    try {
+        const tlsKey = fs.readFileSync(path.join(TLS_DIR, 'privkey.pem'));
+        const tlsCert = fs.readFileSync(path.join(TLS_DIR, 'fullchain.pem'));
+        https.createServer({ key: tlsKey, cert: tlsCert }, handle)
+            .listen(Number(process.env.HTTPS_PORT || 443), function () {
+                log('https listening on', 443);
+                console.log('dashu-road server listening on https://0.0.0.0:443');
+            })
+            .on('error', function (e) { log('https error', String(e && e.message || e)); console.log('https listen error:', e && e.message); });
+    } catch (e) { log('https init error', String(e && e.message || e)); }
+}
