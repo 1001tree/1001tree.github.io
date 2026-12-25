@@ -7,28 +7,31 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="home">
-  <h1>大数之路</h1>
-  <p class="tagline">三合 · 把数字合大也是大数之路</p>
+<header class="bar">
+  <a class="brand" href="index.html">大数之路</a>
+  <div class="spacer"></div>
+  <form id="authform" class="authform">
+    <input id="username" placeholder="用户名" maxlength="16" autocomplete="username">
+    <input id="password" type="password" placeholder="密码" maxlength="64" autocomplete="current-password">
+    <button type="submit" id="loginbtn" class="btn">登录</button>
+    <button type="button" id="registerbtn" class="btn ghost">注册</button>
+  </form>
+  <div id="userbar" class="userbar" hidden>
+    <span id="hello"></span>
+    <button id="logout" type="button" class="btn ghost">退出</button>
+  </div>
+</header>
 
-  <section class="panel" id="authbox">
-    <div id="userbar" hidden>
-      <span id="hello"></span>
-      <button id="logout">退出</button>
-    </div>
-    <form id="authform">
-      <input id="username" placeholder="用户名" maxlength="16" autocomplete="username">
-      <input id="password" type="password" placeholder="密码" maxlength="64" autocomplete="current-password">
-      <button type="submit" id="loginbtn">登录</button>
-      <button type="button" id="registerbtn">注册</button>
-    </form>
+<main class="home">
+  <section class="hero">
+    <h1>大数之路</h1>
+    <p class="tagline">三合 · 把数字合大也是大数之路</p>
+    <a class="start" href="play.html">开始游戏</a>
     <div id="authmsg" class="msg"></div>
   </section>
 
-  <button id="startbtn" class="start">开始游戏</button>
-
   <section class="panel">
-    <h2>排行榜</h2>
+    <div class="panel-head"><h2>排行榜</h2><span class="hint">按最高分</span></div>
     <table id="leaderboard">
       <thead><tr><th>#</th><th>玩家</th><th>最高分</th><th>回合</th></tr></thead>
       <tbody id="lb"></tbody>

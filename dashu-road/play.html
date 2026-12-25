@@ -3,25 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>大数之路</title>
+<title>大数之路 · 游玩</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <div class="topbar">
-    <a href="index.html">← 首页</a>
-    <span id="whoami"></span>
-  </div>
-  <h1>大数之路</h1>
+<header class="bar">
+  <a class="brand" href="index.html">大数之路</a>
+  <span class="crumb">/</span>
+  <span class="where">游玩</span>
+  <div class="spacer"></div>
+  <span id="whoami" class="whoami"></span>
+  <a class="btn ghost" href="profile.html">个人</a>
+</header>
+
+<main class="game">
+  <section class="hud">
+    <div class="hudrow">
+      <span class="hs">分数 <b id="score" class="v">0</b></span>
+      <span class="hs">能量 <b id="points" class="v">0</b></span>
+      <span class="hs">回合 <b id="round" class="v">0</b></span>
+      <span id="gay" class="gay"></span>
+    </div>
+    <div class="hudrow sub">
+      <span id="gain" class="gain">　</span>
+      <span id="combo" class="combo">　</span>
+    </div>
+  </section>
 
   <div id="gameover" class="gameover" hidden>游戏结束！</div>
   <div id="submitmsg" class="submitmsg"></div>
-
-  <div class="hud">
-    <div class="line">你现在有 <b id="score">0</b> 分和 <b id="points">0</b> 点能量<span id="gay"></span>　回合 <b id="round">0</b></div>
-    <div class="line"><span id="gain">　</span>　<span id="combo"></span></div>
-    <button id="restart">新的一局</button>
-  </div>
 
   <section class="play">
     <div id="board" class="board"></div>
@@ -32,11 +42,11 @@
       </div>
       <div class="block">
         <div class="h">出现概率</div>
-        <div id="weights"></div>
+        <div id="weights" class="grid3"></div>
       </div>
       <div class="block">
         <div class="h">每块得分</div>
-        <div id="scores"></div>
+        <div id="scores" class="grid3"></div>
       </div>
       <div class="block">
         <div class="h">倍率</div>
@@ -54,6 +64,19 @@
     <div id="upgrades" class="upgrades"></div>
   </section>
 </main>
+
+<div id="overlay" class="overlay" hidden>
+  <div class="dialog">
+    <div class="dlgtitle">游戏结束</div>
+    <div id="dlgscore" class="dlgscore"></div>
+    <div id="dlgtext" class="dlgtext"></div>
+    <div class="dlgbtns">
+      <button id="uploadbtn" class="btn">上传成绩</button>
+      <button id="skipbtn" class="btn ghost">不上传</button>
+      <a class="btn ghost" href="index.html">回首页</a>
+    </div>
+  </div>
+</div>
 <script src="game.js"></script>
 <script src="submit.js"></script>
 </body>

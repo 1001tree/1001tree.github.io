@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大数之路 · 个人</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html">大数之路</a>
+  <span class="crumb">/</span>
+  <span class="where">个人</span>
+  <div class="spacer"></div>
+  <span id="whoami" class="whoami"></span>
+  <a class="btn ghost" href="index.html">首页</a>
+</header>
+
+<main class="profile">
+  <section class="panel">
+    <div class="panel-head"><h2>账号</h2></div>
+    <div id="accinfo" class="accinfo">…</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>本地游玩记录</h2><span class="hint">保存在此浏览器 · 最多 12 局</span></div>
+    <div id="reclist" class="reclist"></div>
+    <div class="recbtns"><button id="clearrec" class="btn ghost">清空记录</button></div>
+  </section>
+</main>
+<script src="profile.js"></script>
+</body>
+</html>

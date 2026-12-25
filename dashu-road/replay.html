@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大数之路 · 回放</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html">大数之路</a>
+  <span class="crumb">/</span>
+  <span class="where">回放</span>
+  <div class="spacer"></div>
+  <span id="whoami" class="whoami"></span>
+  <a class="btn ghost" href="profile.html">个人</a>
+  <a class="btn ghost" href="index.html">首页</a>
+</header>
+
+<main class="game">
+  <section class="hud">
+    <div class="hudrow">
+      <span class="hs">分数 <b id="score" class="v">0</b></span>
+      <span class="hs">能量 <b id="points" class="v">0</b></span>
+      <span class="hs">回合 <b id="round" class="v">0</b></span>
+      <span class="hs">步数 <b id="step" class="v">0</b><span class="of"> / </span><b id="total" class="v">0</b></span>
+    </div>
+    <div class="hudrow sub">
+      <span id="combo" class="combo">　</span>
+      <span id="gain" class="gain">　</span>
+    </div>
+  </section>
+
+  <section class="play">
+    <div id="board" class="board"></div>
+    <aside class="side">
+      <div class="block">
+        <div class="h">回放控制</div>
+        <div class="controls">
+          <button id="prev" class="btn">◀ 上一步</button>
+          <button id="playbtn" class="btn">▶ 自动</button>
+          <button id="next" class="btn">下一步 ▶</button>
+        </div>
+        <div class="controls">
+          <span class="ctl-label">速度</span>
+          <input id="speed" type="number" min="0.5" max="60" step="0.5" value="2">
+          <span class="ctl-label">步/秒</span>
+        </div>
+        <input id="range" class="range" type="range" min="0" max="0" value="0" step="1">
+        <div id="rmsg" class="msg"></div>
+      </div>
+
+      <div class="handrow">
+        <div class="handlabel">当时的手牌</div>
+        <div id="hand" class="hand"></div>
+      </div>
+
+      <div class="block">
+        <div class="h">倍率</div>
+        <div id="mults"></div>
+      </div>
+    </aside>
+  </section>
+</main>
+<script src="replay.js"></script>
+</body>
+</html>

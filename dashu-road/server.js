@@ -47,6 +47,12 @@ const STATIC = {
     '/game.js': 'game.js',
     '/home.js': 'home.js',
     '/submit.js': 'submit.js',
+    '/profile': 'profile.html',
+    '/profile.html': 'profile.html',
+    '/replay': 'replay.html',
+    '/replay.html': 'replay.html',
+    '/profile.js': 'profile.js',
+    '/replay.js': 'replay.js',
 };
 
 const MIME = {

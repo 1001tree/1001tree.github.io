@@ -177,6 +177,7 @@ function start() {
     state.upgrades = [];
     state.worldDone = false;
     switchUpgrade();
+    beginRecord();
     save();
     render();
 }
@@ -195,6 +196,7 @@ function cellClick(x, y) {
     if (state.round % 10 === 0) switchUpgrade();
 
     checkboard(xytoid(x, y));
+    recordStep();
     save();
     render();
 }
@@ -503,6 +505,55 @@ function load() {
     } catch (e) { return false; }
 }
 
+/* ---------------- 本地游玩记录（全程盘面，可回放） ---------------- */
+
+const REC_KEY = 'dashu-records-v1';
+let currentRecord = null;
+
+function snapState() {
+    return {
+        b: state.board.flat(), h: state.hand,
+        s: state.score, p: state.points, c: state.combo, g: state.getscore, r: state.round,
+        bs: state.basic.slice(), bm: state.bmult.slice(), m: state.mult.slice(),
+        u: state.upgrades.slice(), o: state.offer.slice(),
+        e: state.end ? 1 : 0, w: state.worldDone ? 1 : 0
+    };
+}
+
+function loadRecords() {
+    try {
+        const a = JSON.parse(localStorage.getItem(REC_KEY) || '[]');
+        return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+}
+
+function beginRecord() {
+    currentRecord = { score: 0, round: 0, states: [snapState()] };
+}
+
+function recordStep() {
+    if (!currentRecord) return;
+    currentRecord.states.push(snapState());
+    if (state.end) {
+        currentRecord.score = state.score;
+        currentRecord.round = state.round;
+        finishRecord();
+    }
+}
+
+function finishRecord() {
+    if (!currentRecord) return;
+    const rec = currentRecord;
+    currentRecord = null;
+    try {
+        let arr = loadRecords();
+        arr.unshift(rec);
+        arr = arr.slice(0, 12);
+        let txt = JSON.stringify(arr);
+        while (txt.length > 3000000 && arr.length > 1) { arr.pop(); txt = JSON.stringify(arr); }
+        localStorage.setItem(REC_KEY, txt);
+    } catch (e) { }
+}
 /* ---------------- 渲染 ---------------- */
 
 let cellEls = [];
@@ -588,10 +639,10 @@ function init() {
             cellEls.push(b);
         }
     }
-    document.getElementById('restart').addEventListener('click', start);
     bound = true;
     load();
-    render();
+    if (state.end) start();
+    else render();
 }
 
 if (typeof document !== 'undefined') {

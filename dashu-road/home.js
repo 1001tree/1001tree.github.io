@@ -86,8 +86,6 @@
         await refreshMe();
         await refreshLeaderboard();
     });
-    $('startbtn').addEventListener('click', function () { location.href = 'play.html'; });
-
     refreshMe();
     refreshLeaderboard();
 })();
