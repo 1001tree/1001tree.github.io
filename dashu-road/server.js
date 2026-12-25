@@ -76,6 +76,7 @@ const STATIC = {
     '/admin': 'admin.html',
     '/admin.html': 'admin.html',
     '/admin.js': 'admin.js',
+    '/theme.js': 'theme.js',
 };
 
 const MIME = {

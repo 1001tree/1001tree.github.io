@@ -618,11 +618,12 @@ function render() {
         const owned = hasUpgrade(id);
         const cost = upgradeCost(id);
         const div = document.createElement('div');
-        div.className = 'upg' + (owned ? ' owned' : (state.points >= cost ? ' can' : ''));
+        const canBuy = !owned && state.points >= cost;
+        div.className = 'upg' + (owned ? ' owned' : (canBuy ? ' can' : ''));
         let price;
         if (owned) price = '✓ 已拥有' + (u.effectDisplay ? '　' + u.effectDisplay() : '');
         else price = `花费 ${fmtWhole(cost)} 能量`;
-        div.innerHTML = `<h3>${u.title}</h3><p>${u.desc}</p><p class="price">${price}</p>`;
+        div.innerHTML = `<h3>${u.title}</h3><p>${u.desc}</p><p class="price">${price}</p>` + (canBuy ? '<span class="buybadge">可购买</span>' : '');
         if (!owned) div.addEventListener('click', () => buy(id));
         box.appendChild(div);
     }
