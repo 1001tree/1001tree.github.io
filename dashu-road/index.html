@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大数之路</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>大数之路</h1>
+
+  <div id="gameover" class="gameover" hidden>游戏结束！</div>
+
+  <div class="hud">
+    <div class="line">你现在有 <b id="score">0</b> 分和 <b id="points">0</b> 点能量<span id="gay"></span>　回合 <b id="round">0</b></div>
+    <div class="line"><span id="gain">　</span>　<span id="combo"></span></div>
+    <button id="restart">新的一局</button>
+  </div>
+
+  <section class="play">
+    <div id="board" class="board"></div>
+    <aside class="side">
+      <div class="handrow">
+        <div class="handlabel">你的手上拿着</div>
+        <div id="hand" class="hand"></div>
+      </div>
+      <div class="block">
+        <div class="h">出现概率</div>
+        <div id="weights"></div>
+      </div>
+      <div class="block">
+        <div class="h">每块得分</div>
+        <div id="scores"></div>
+      </div>
+      <div class="block">
+        <div class="h">倍率</div>
+        <div id="mults"></div>
+      </div>
+      <div class="block">
+        <div class="h">难度</div>
+        <div id="diffbox"></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="shop">
+    <div class="shoph">升级 <span id="nextrefresh"></span></div>
+    <div id="upgrades" class="upgrades"></div>
+  </section>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
