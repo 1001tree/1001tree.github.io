@@ -7,48 +7,35 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
+<main class="home">
   <h1>大数之路</h1>
+  <p class="tagline">三合 · 把数字合大也是大数之路</p>
 
-  <div id="gameover" class="gameover" hidden>游戏结束！</div>
-
-  <div class="hud">
-    <div class="line">你现在有 <b id="score">0</b> 分和 <b id="points">0</b> 点能量<span id="gay"></span>　回合 <b id="round">0</b></div>
-    <div class="line"><span id="gain">　</span>　<span id="combo"></span></div>
-    <button id="restart">新的一局</button>
-  </div>
-
-  <section class="play">
-    <div id="board" class="board"></div>
-    <aside class="side">
-      <div class="handrow">
-        <div class="handlabel">你的手上拿着</div>
-        <div id="hand" class="hand"></div>
-      </div>
-      <div class="block">
-        <div class="h">出现概率</div>
-        <div id="weights"></div>
-      </div>
-      <div class="block">
-        <div class="h">每块得分</div>
-        <div id="scores"></div>
-      </div>
-      <div class="block">
-        <div class="h">倍率</div>
-        <div id="mults"></div>
-      </div>
-      <div class="block">
-        <div class="h">难度</div>
-        <div id="diffbox"></div>
-      </div>
-    </aside>
+  <section class="panel" id="authbox">
+    <div id="userbar" hidden>
+      <span id="hello"></span>
+      <button id="logout">退出</button>
+    </div>
+    <form id="authform">
+      <input id="username" placeholder="用户名" maxlength="16" autocomplete="username">
+      <input id="password" type="password" placeholder="密码" maxlength="64" autocomplete="current-password">
+      <button type="submit" id="loginbtn">登录</button>
+      <button type="button" id="registerbtn">注册</button>
+    </form>
+    <div id="authmsg" class="msg"></div>
   </section>
 
-  <section class="shop">
-    <div class="shoph">升级 <span id="nextrefresh"></span></div>
-    <div id="upgrades" class="upgrades"></div>
+  <button id="startbtn" class="start">开始游戏</button>
+
+  <section class="panel">
+    <h2>排行榜</h2>
+    <table id="leaderboard">
+      <thead><tr><th>#</th><th>玩家</th><th>最高分</th><th>回合</th></tr></thead>
+      <tbody id="lb"></tbody>
+    </table>
+    <div id="lbmsg" class="msg"></div>
   </section>
 </main>
-<script src="game.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

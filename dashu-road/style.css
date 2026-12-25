@@ -141,3 +141,68 @@ button#restart:hover { background: #74455a; }
 .upg.owned { border-color: #4b7d55; cursor: default; }
 .upg.owned .price { color: #8ad79b; }
 .upg:not(.owned):hover { filter: brightness(1.15); }
+
+/* ---------- 首页 / 账号 ---------- */
+.tagline { color: var(--dim); margin: -4px 0 16px; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.panel h2 { margin: 0 0 8px; font-size: 18px; }
+
+#authform { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+#authform input {
+  padding: 8px 10px;
+  font-size: 15px;
+  border-radius: 8px;
+  border: 2px solid var(--line);
+  background: #23151d;
+  color: var(--fg);
+  min-width: 150px;
+}
+#authform button, #userbar button {
+  padding: 8px 16px;
+  font-size: 15px;
+  border-radius: 8px;
+  border: 2px solid var(--line);
+  background: #5b3445;
+  color: var(--fg);
+  cursor: pointer;
+}
+#authform button:hover, #userbar button:hover { background: #74455a; }
+
+#userbar { display: flex; align-items: center; gap: 14px; }
+#userbar[hidden] { display: none; }
+
+.msg { color: #ffb86b; font-size: 14px; min-height: 20px; margin-top: 6px; }
+
+.start {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  border-radius: 12px;
+  border: 2px solid var(--ok);
+  background: #5c3d17;
+  color: #ffe7a3;
+  cursor: pointer;
+  margin: 6px 0 18px;
+}
+.start:hover { filter: brightness(1.2); }
+
+table#leaderboard { width: 100%; border-collapse: collapse; }
+table#leaderboard th, table#leaderboard td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+table#leaderboard th { color: var(--dim); font-weight: normal; font-size: 13px; }
+table#leaderboard tr.me td { color: var(--ok); }
+
+/* ---------- 游戏页顶栏 / 提交提示 ---------- */
+.topbar { display: flex; justify-content: space-between; align-items: center; font-size: 14px; margin-bottom: 4px; }
+.topbar a { color: var(--ok); text-decoration: none; }
+#whoami { color: var(--dim); }
+.submitmsg { color: #8ad79b; font-size: 14px; min-height: 20px; }

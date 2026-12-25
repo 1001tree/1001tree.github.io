@@ -465,7 +465,10 @@ function checkboard(id, inround = false) {
         }
         if (!isBoardFull) break;
     }
-    if (isBoardFull && !state.end) state.end = true;
+    if (isBoardFull && !state.end) {
+        state.end = true;
+        window.dispatchEvent(new CustomEvent('dashu:gameover', { detail: { score: state.score, round: state.round } }));
+    }
 }
 
 /* ---------------- 购买升级 ---------------- */
