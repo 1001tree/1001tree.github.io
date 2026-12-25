@@ -24,6 +24,26 @@ try {
     db.runs = old.runs || [];
 } catch (e) { /* 首次启动 */ }
 
+/* ---------------- 管理口令 ---------------- */
+const ADMIN_FILE = path.join(DATA_DIR, 'admin.txt');
+let adminPassword = '';
+try { adminPassword = (fs.readFileSync(ADMIN_FILE, 'utf8') || '').trim(); } catch (e) { }
+if (!adminPassword) {
+    adminPassword = crypto.randomBytes(6).toString('hex');
+    try { fs.writeFileSync(ADMIN_FILE, adminPassword + '\n'); } catch (e) { }
+    log('admin password generated -> data/admin.txt');
+}
+const adminTokens = new Map();
+function isAdmin(req) {
+    const c = req.headers.cookie || '';
+    const m = c.match(/(?:^|;\s*)aid=([^;]+)/);
+    if (!m) return false;
+    const exp = adminTokens.get(m[1]);
+    if (!exp) return false;
+    if (exp < Date.now()) { adminTokens.delete(m[1]); return false; }
+    return true;
+}
+
 function saveDb() {
     const tmp = DB_FILE + '.tmp';
     fs.writeFileSync(tmp, JSON.stringify(db));
@@ -53,6 +73,9 @@ const STATIC = {
     '/replay.html': 'replay.html',
     '/profile.js': 'profile.js',
     '/replay.js': 'replay.js',
+    '/admin': 'admin.html',
+    '/admin.html': 'admin.html',
+    '/admin.js': 'admin.js',
 };
 
 const MIME = {
@@ -205,6 +228,69 @@ async function api(req, res, p) {
         saveDb();
         log('score', name, score, round);
         return sendJson(res, 200, { ok: true, name: name, best: u.best, bestRound: u.bestRound });
+    }
+
+    /* ---------------- 管理接口 ---------------- */
+    if (p === '/api/admin/login' && req.method === 'POST') {
+        if (limited(ip)) return sendJson(res, 429, { ok: false, error: '太快了，歇一会儿' });
+        const body = await readJson(req);
+        if (!body || String(body.password || '') !== adminPassword) return sendJson(res, 401, { ok: false, error: '口令不对' });
+        const token = crypto.randomBytes(24).toString('hex');
+        adminTokens.set(token, Date.now() + 12 * 3600 * 1000);
+        log('admin login', ip);
+        return sendJson(res, 200, { ok: true }, { 'Set-Cookie': 'aid=' + token + '; HttpOnly; Path=/; SameSite=Lax; Max-Age=43200' });
+    }
+    if (p === '/api/admin/logout' && req.method === 'POST') {
+        const c = req.headers.cookie || '';
+        const m = c.match(/(?:^|;\s*)aid=([^;]+)/);
+        if (m) adminTokens.delete(m[1]);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Set-Cookie': 'aid=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0' });
+        return res.end(JSON.stringify({ ok: true }));
+    }
+    if (p.indexOf('/api/admin/') === 0) {
+        if (!isAdmin(req)) return sendJson(res, 401, { ok: false, error: '需要管理员口令' });
+
+        if (p === '/api/admin/overview' && req.method === 'GET') {
+            const users = Object.keys(db.users).map(function (n) {
+                const u = db.users[n];
+                return { name: n, best: u.best || 0, bestRound: u.bestRound || 0, plays: u.plays || 0, created: u.created || 0 };
+            }).sort(function (a, b) { return b.best - a.best || (a.name < b.name ? -1 : 1); });
+            const runs = db.runs.map(function (r, i) { return { i: i, name: r.name, score: r.score, round: r.round, at: r.at }; }).reverse();
+            return sendJson(res, 200, { ok: true, users: users, runs: runs });
+        }
+
+        if (p === '/api/admin/delete-user' && req.method === 'POST') {
+            const body = await readJson(req);
+            const name = body && String(body.name || '');
+            if (!name || !db.users[name]) return sendJson(res, 404, { ok: false, error: '没有这个用户' });
+            delete db.users[name];
+            db.runs = db.runs.filter(function (r) { return r.name !== name; });
+            Object.keys(db.sessions).forEach(function (k) { if (db.sessions[k].name === name) delete db.sessions[k]; });
+            saveDb(); log('admin delete-user', name);
+            return sendJson(res, 200, { ok: true });
+        }
+
+        if (p === '/api/admin/delete-run' && req.method === 'POST') {
+            const body = await readJson(req);
+            const i = Number(body && body.i);
+            if (!Number.isInteger(i) || i < 0 || i >= db.runs.length) return sendJson(res, 400, { ok: false, error: '索引不对' });
+            const rm = db.runs.splice(i, 1)[0];
+            saveDb(); log('admin delete-run', JSON.stringify(rm));
+            return sendJson(res, 200, { ok: true });
+        }
+
+        if (p === '/api/admin/reset' && req.method === 'POST') {
+            const body = await readJson(req);
+            const mode = body && body.mode;
+            if (mode === 'scores') {
+                Object.keys(db.users).forEach(function (n) { db.users[n].best = 0; db.users[n].bestRound = 0; db.users[n].plays = 0; });
+                db.runs = [];
+            } else if (mode === 'users') {
+                db.users = {}; db.runs = []; db.sessions = {};
+            } else return sendJson(res, 400, { ok: false, error: 'mode 不对' });
+            saveDb(); log('admin reset', mode);
+            return sendJson(res, 200, { ok: true });
+        }
     }
 
     return sendJson(res, 404, { ok: false, error: 'not found' });

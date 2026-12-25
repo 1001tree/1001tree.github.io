@@ -29,4 +29,5 @@ try {
     $r = Invoke-WebRequest -Uri 'http://127.0.0.1/api/leaderboard' -UseBasicParsing -TimeoutSec 6
     Write-Host ('OK ' + $r.StatusCode + ' ' + $r.Content)
 } catch { Write-Host ('selftest failed: ' + $_.Exception.Message) }
+if (Test-Path (Join-Path $dest 'data\admin.txt')) { Write-Host ('admin password: ' + (Get-Content (Join-Path $dest 'data\admin.txt') -Raw).Trim()) }
 Write-Host 'UPDATE DONE http://185.243.43.245/'

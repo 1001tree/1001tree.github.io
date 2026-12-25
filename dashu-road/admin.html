@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大数之路 · 管理面板</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html">大数之路</a>
+  <span class="crumb">/</span>
+  <span class="where">管理面板</span>
+  <div class="spacer"></div>
+  <span id="astate" class="whoami"></span>
+  <button id="alogout" class="btn ghost" hidden>退出管理</button>
+  <a class="btn ghost" href="index.html">首页</a>
+</header>
+
+<main class="profile">
+  <section id="loginbox" class="panel">
+    <div class="panel-head"><h2>管理口令</h2></div>
+    <form id="aform" class="authform">
+      <input id="apass" type="password" placeholder="管理口令" autocomplete="off">
+      <button class="btn" type="submit">进入</button>
+    </form>
+    <div id="amsg" class="msg"></div>
+  </section>
+
+  <div id="adminbox" hidden>
+    <section class="panel">
+      <div class="panel-head"><h2>概览</h2></div>
+      <div id="astats" class="accinfo"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>玩家</h2><span class="hint">按最高分排序</span></div>
+      <table class="adtable">
+        <thead><tr><th>玩家</th><th>最高分</th><th>回合</th><th>已玩</th><th>注册</th><th></th></tr></thead>
+        <tbody id="utbody"></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>成绩流水</h2><span class="hint">最新在前</span></div>
+      <table class="adtable">
+        <thead><tr><th>玩家</th><th>分数</th><th>回合</th><th>时间</th><th></th></tr></thead>
+        <tbody id="rtbody"></tbody>
+      </table>
+    </section>
+
+    <section class="panel danger">
+      <div class="panel-head"><h2>危险操作</h2></div>
+      <div class="controls">
+        <button id="resetscores" class="btn">清空成绩（保留账号）</button>
+        <button id="resetall" class="btn">清空全部用户</button>
+      </div>
+      <div id="dmsg" class="msg"></div>
+    </section>
+  </div>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>

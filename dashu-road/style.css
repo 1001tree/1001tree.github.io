@@ -232,3 +232,15 @@ table#leaderboard tr:nth-child(3) td:first-child { color: #d69a6a; font-weight: 
 #speed { width: 72px; height: 30px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--line2); background: #150b11; color: var(--fg); }
 .range { width: 100%; }
 .of { color: var(--dim); }
+
+/* ---------- 管理面板 ---------- */
+.adtable { width: 100%; border-collapse: collapse; }
+.adtable th, .adtable td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.adtable th { color: var(--dim); font-weight: normal; font-size: 13px; }
+.adtable tbody tr:hover td { background: rgba(240, 201, 106, .06); }
+.adtable .btn { height: 28px; padding: 0 10px; font-size: 13px; }
+.adtable .dim, .dim { color: var(--dim); }
+.panel.danger { border-color: #7a3a3a; }
+.panel.danger h2 { color: #ff9c9c; }
+.panel.danger .btn { border-color: #8a4040; background: #4c2020; }
+.panel.danger .btn:hover { background: #6b2b2b; border-color: #d05a5a; }
