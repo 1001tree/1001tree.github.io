@@ -220,7 +220,7 @@ async function api(req, res, p) {
         if (!body) return sendJson(res, 400, { ok: false, error: '请求格式不对' });
         const score = Number(body.score);
         const round = Number(body.round);
-        if (!isFinite(score) || score < 0 || score > 1e15) return sendJson(res, 400, { ok: false, error: '分数不合法' });
+        if (!isFinite(score) || score < 0 || score > 1e100) return sendJson(res, 400, { ok: false, error: '分数不合法' });
         if (!isFinite(round) || round < 0 || round > 100000 || Math.floor(round) !== round) return sendJson(res, 400, { ok: false, error: '回合不合法' });
 
         const u = db.users[name];
