@@ -7,41 +7,41 @@ let SIZE = 6;
 const SAVE_KEY = 'dashu-road-v1';
 
 const UPGRADES = {
-    11: { title: '奇数专精', desc: '每次合成奇数时，其基础分+0.1/0.3/0.5每块', cost: 5 },
-    12: { title: '偶数专精', desc: '每次合成偶数时，其基础分+0.2/0.4/0.6每块', cost: 6 },
+    11: { title: '奇数专精', desc: '每次合成奇数时，所有奇数的基础分+0.1/0.3/0.5', cost: 5 },
+    12: { title: '偶数专精', desc: '每次合成偶数时，所有偶数的基础分+0.2/0.4/0.6', cost: 6 },
     13: { title: '大数字', desc: '每次合成4、5、6时，提升0.02的基础分倍率', cost: 9 },
     14: { title: '小数字', desc: '每次合成1、2、3时，获得0.05×点数分能量', cost: 14 },
     15: { title: 'COMBO!!!', desc: '保持在2combo以上的每回合提升0.05的combo倍率', cost: 10 },
-    16: { title: 'MULT!!!', desc: '合成时，每块提升0.005的mult倍率', cost: 11 },
-    21: { title: '胖宝宝可爱喵', desc: '增加4、5、6点的生成概率', cost: 16, effectDisplay: () => `权重+${fmt(effectValue(21))}` },
+    16: { title: 'MULT!!!', desc: '合成时，每块提升0.005的mult倍率；一回合合成5块及以上时，这一回合的提升×1.5', cost: 11 },
+    21: { title: '胖宝宝可爱喵', maxLevel: 3, costs: [16, 51, 93], desc: ['增加4、5、6点的生成概率', '增加4、5、6点的生成概率（效果×2/3）', '增加4、5、6点的生成概率（效果×1/2）'], effectDisplay: () => `权重+${fmt(effectValue(21))}` },
     22: { title: '分数压缩', desc: '你的分数获取被平方根，这有助于降低游戏难度系数并帮你完成一些东西，hehehe', cost: 0 },
     23: { title: '厚积薄发', desc: '你需要拥有分数压缩才能购买这个，你的分数获取基于log2(分数)²提升', cost: () => (hasUpgrade(22) ? 37 : Infinity), effectDisplay: () => `×${fmt(effectValue(23))}` },
     24: { title: '为坠落的点数命名', desc: '每回合点数会下落一格', cost: 24 },
-    25: { title: '能量献祭', desc: '每回合消耗1%能量并转换为点数分倍率', cost: 7 },
-    26: { title: '超级电池', desc: '每回合为一个点数升级，点数越小成功率越高', cost: 35 },
-    31: { title: '升级!升级!升级!', desc: '增加升级的刷新数量由4至8', cost: 12 },
+    25: { title: '能量献祭', desc: '每回合消耗1%能量并转换为点数分倍率；能量大于300时最多只消耗3点', cost: 7 },
+    26: { title: '超级电池', desc: '每回合对每个点数独立判定升级，成功率=基础概率÷有效点数数量', cost: 35 },
+    31: { title: '升级!升级!升级!', maxLevel: 2, costs: [12, 24], desc: ['增加升级的刷新数量由4至8', '增加升级的刷新数量由8至12'] },
     32: { title: '炸弹', desc: '固定8%概率生成炸弹，炸掉一个块', cost: 20 },
-    33: { title: '弱化药剂', desc: '降低25%难度', cost: 15 },
-    34: { title: '腐化', desc: '每回合有50%概率清除一个1点或2点', cost: 32 },
+    33: { title: '弱化药剂', maxLevel: 5, costs: [10, 18, 44, 96, 142], desc: ['降低16%难度', '降低20%难度', '降低25%难度', '降低33%难度', '降低42%难度'] },
+    34: { title: '腐化', maxLevel: 3, costs: [28, 56, 135], desc: ['33%概率清除1个1点或2点', '50%概率清除1~2个1点或2点', '66%概率清除1~3个1点、2点或3点'] },
     35: { title: 'Basic Farm', desc: '每回合保持的combo数增加所有点数0.01基础分数', cost: 13 },
-    36: { title: '连击保持器', desc: '连击叠加起点变为0.5combo，且连击+50%', cost: 27 },
-    41: { title: '反物质', desc: '降低1、2的生成概率，但是1、2、3点的得分反转', cost: 31, effectDisplay: () => `权重-${fmt(effectValue(41))}` },
+    36: { title: '连击保持器', maxLevel: 3, costs: [27, 81, 169], desc: ['连击起点变为0.25combo，且连击+35%', '连击起点变为0.5combo，且连击+50%', '连击起点变为1combo，且连击+65%；同回合第2次起每次合成再+35%'] },
+    41: { title: '反物质', maxLevel: 3, costs: [31, 52, 124], desc: ['降低1的生成概率，但1、2、3点的得分反转', '降低1、2的生成概率，但1、2、3点的得分反转', '降低1、2、3的生成概率，但1、2点的得分反转'], effectDisplay: () => `权重-${fmt(effectValue(41))}` },
     42: { title: '幸运6点', desc: '购买时6点基础分+66', cost: 8, onPurchase() { state.basic[5] += 66; } },
-    43: { title: '清洁能源', desc: '每回合产生0.1能量', cost: 17 },
+    43: { title: '清洁能源', desc: '每回合产生 0.1 + 0.00025×回合数 的能量', cost: 17 },
     44: { title: '难度驱动', desc: '基于当前难度每回合获得基础倍率', cost: 33 },
     45: { title: '1001', desc: '73;32;65;77;<br>32;71;65;89;', cost: 28 },
     46: { title: 'Elemental', desc: '合成时，增加基础分、combo分、muti分和基础分倍率，概率获得额外combo、额外基础分和额外能量', cost: 159 },
-    51: { title: '利息', desc: '每回合分数×1.01', cost: 19 },
+    51: { title: '利息', maxLevel: 3, costs: [19, 46, 173], desc: ['每回合分数×1.005', '每回合分数×1.01', '每回合分数×1.02'] },
     52: { title: '相濡以沫', desc: 'combo的一半加成mult，mult的一半加成combo', cost: 30 },
-    53: { title: '安全词', desc: '削弱难度惩罚', cost: 32 },
+    53: { title: '安全词', maxLevel: 3, costs: [32, 128, 256], desc: ['削弱难度惩罚（强度45%）', '削弱难度惩罚（强度55%）', '削弱难度惩罚（强度2/3）'] },
     54: { title: '集中精力', desc: '合成获得的点数降低50%，但每次合成加成6点的1基础分和0.01基础分倍率', cost: 21 },
-    55: { title: '资产清算', desc: '将分数清零', cost: 4, onPurchase() { state.score = 0; } },
-    56: { title: '第二次机会', desc: '第一次死局时，清除盘面上所有数字', cost: 137 },
+    55: { title: '资产清算', desc: '将分数清零', cost: () => 4 + upgradeLevel(55) * upgradeLevel(55), maxLevel: Infinity, onPurchase() { state.score = 0; } },
+    56: { title: '第二次机会', maxLevel: 2, costs: [137, 375], desc: ['第一次死局时，清除盘面上所有数字', '前两次死局时，清除盘面上所有数字'] },
     61: { title: '余温', desc: '没有合成发生的回合，COMBO 降到 1/3；降到 0.1 以下则清零', cost: 20 },
-    62: { title: '聚能环', desc: '没有合成发生的回合，额外获得 0.2 能量', cost: 18 },
-    63: { title: '四连击', desc: '4 个及以上相连的合成，该次得分 ×1.25', cost: 30 },
+    62: { title: '聚能环', desc: '没有合成发生的回合，额外获得 0.2 + 0.00035×回合数 的能量', cost: 18 },
+    63: { title: '连锁采集', desc: '4 个及以上相连的合成，该次得分 ×1.25；一回合多次合成时，第 2 次及以后的合成得分再 ×1.25', cost: 30 },
     64: { title: '炸弹改造', desc: '炸弹的出现概率从 8% 提升到 12%（需要先有「炸弹」）', cost: () => (hasUpgrade(32) ? 25 : Infinity) },
-    66: { title: '丰收', desc: '合成获得的能量 ×1.25', cost: 26, effectDisplay: () => '×1.25' },
+    66: { title: '丰收', maxLevel: 2, costs: [26, 185], desc: ['合成获得的能量 ×1.25', '合成获得的能量 ×1.5，且「小数字」的效果 ×1.5'], effectDisplay: () => '×' + (upgradeLevel(66) >= 2 ? '1.5' : '1.25') },
 };
 const UPGRADE_IDS = Object.keys(UPGRADES).map(Number);
 
@@ -61,7 +61,7 @@ function blankState() {
         mult: [0, 0, 1],
         upgrades: [],
         offer: [],
-        worldUsed: false,
+        worldUsed: 0,
         undoUsed: false,
         casual: false,
     };
@@ -73,6 +73,9 @@ let state = blankState();
 
 let animQueue = [];
 let animLock = false;
+let turnBlockCount = 0;
+let turnTileCount = 0;
+let turnMult16 = 0;
 let practiceHist = [];
 let practiceRedo = [];
 
@@ -137,20 +140,49 @@ function chooseWeightInArray(array) {
 
 function hasUpgrade(id) { return state.upgrades.indexOf(id) >= 0; }
 
+function upgradeLevel(id) {
+    let n = 0;
+    for (let i = 0; i < state.upgrades.length; i++) if (state.upgrades[i] === id) n++;
+    return n;
+}
+
+function descFor(id, level) {
+    const u = UPGRADES[id];
+    if (Array.isArray(u.desc)) {
+        const i = Math.max(0, Math.min(level - 1, u.desc.length - 1));
+        return u.desc[i];
+    }
+    return u.desc;
+}
+
+function romanNum(n) {
+    return ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n - 1] || String(n);
+}
+
+function safeWordP() {
+    const l = upgradeLevel(53);
+    return l ? [0.45, 0.55, 2 / 3][Math.min(l, 3) - 1] : 0;
+}
+
 function getDiff() {
     let score = state.score;
     let round = state.round;
     let diff = 33 * (1 / (1 + Math.pow(2, -(score - 5000) / 1000)) - 1 / 33) / 32 + Math.pow(round, 0.9) / 400 + (Math.log2(score + 1024) - 10) / 5;
-    if (hasUpgrade(33)) diff *= 0.75;
+    const l33 = upgradeLevel(33);
+    if (l33) diff *= (1 - [0.16, 0.20, 0.25, 0.33, 0.42][Math.min(l33, 5) - 1]);
     if (state.casual) diff = Math.min(diff, 1);   // 休闲模式：难度上限 1
     return diff;
 }
 
 function effectValue(id) {
     switch (id) {
-        case 21: return Math.pow(5 * getDiff() + 1, 0.65) - 1;
+        case 21: {
+            const l = upgradeLevel(21);
+            const f = l >= 3 ? 1 / 2 : (l === 2 ? 2 / 3 : 1);
+            return (Math.pow(5 * getDiff() + 1, 0.65) - 1) * f;
+        }
         case 23: return Math.pow(Math.log2(state.points + 2), 2);
-        case 31: return 8;
+        case 31: return upgradeLevel(31) >= 2 ? 12 : 8;
         case 32: return 19;
         case 41: return Math.pow(5 * getDiff() + 1, 1.15) - 1;
     }
@@ -160,20 +192,33 @@ function effectValue(id) {
 function getEffect(id, def) { return hasUpgrade(id) ? effectValue(id) : def; }
 
 function upgradeCost(id) {
-    const c = UPGRADES[id].cost;
+    const u = UPGRADES[id];
+    if (u.costs) return u.costs[Math.min(upgradeLevel(id), u.costs.length - 1)];
+    const c = u.cost;
     return typeof c === 'function' ? c() : c;
+}
+
+function antiIdx() {
+    const l = upgradeLevel(41);
+    if (!l) return [];
+    if (l >= 3) return [0, 1, 2];
+    if (l === 2) return [0, 1];
+    return [0];
 }
 
 function getWeight(points) {
     let diff = getDiff();
-    let weight = [
-        Math.pow(5 * diff + 1, 1.6) - 0.6 - getEffect(41, 0),
-        Math.pow(5 * diff + 1, 1.4) - 0.3 - getEffect(41, 0),
+    const a41 = antiIdx();
+    const e41 = effectValue(41);
+    const weight = [
+        Math.pow(5 * diff + 1, 1.6) - 0.6,
+        Math.pow(5 * diff + 1, 1.4) - 0.3,
         Math.pow(5 * diff + 1, 1.25),
         Math.pow(5 * diff + 1, 1) - 0.3 + getEffect(21, 0),
         Math.pow(5 * diff + 1, 0.7) - 0.6 + getEffect(21, 0),
         Math.pow(5 * diff + 1, 0.5) - 1 + getEffect(21, 0),
     ];
+    for (let k = 0; k < a41.length; k++) weight[a41[k]] -= e41;
     let total = weight.reduce((a, b) => a + b, 0);
     return weight[points - 1] / total;
 }
@@ -186,7 +231,7 @@ function getWeightParts(points) {
     const cuts = [0.6, 0.3, 0, 0.3, 0.6, 1];
     const base = Math.pow(5 * diff + 1, exps[idx]) - cuts[idx];
     let extra = 0;
-    if (idx < 2) extra = -getEffect(41, 0);
+    if (antiIdx().indexOf(idx) >= 0) extra = -effectValue(41);
     else if (idx > 2) extra = getEffect(21, 0);
     return { base: base, extra: extra };
 }
@@ -270,11 +315,11 @@ function cellClick(x, y) {
     try {
         const hand = state.hand;
         state.board[y][x] = hand === 7 ? 0 : hand;
-        if (hasUpgrade(43)) state.points += 0.1;
         state.hand = state.upcoming[0];
         state.upcoming = [state.upcoming[1], getRandomNum()];
         state.round++;
         if (state.round % 10 === 0) switchUpgrade();
+        if (hasUpgrade(43)) state.points += 0.1 + 0.00025 * state.round;
 
         checkboard(xytoid(x, y));
     } finally {
@@ -328,6 +373,7 @@ function undoMove() {
 }
 
 function checkboard(id, inround = false) {
+    if (!inround) { turnBlockCount = 0; turnTileCount = 0; turnMult16 = 0; }
     let board = state.board;
     const rows = SIZE, cols = SIZE;
     const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -357,7 +403,7 @@ function checkboard(id, inround = false) {
         }
 
         if (block.length >= 3) {
-            if (getDiff() > 2 && Math.random() < (hasUpgrade(53) ? 0.75 : 0.85)) {
+            if (getDiff() * (1 - safeWordP()) > 2 && Math.random() < 0.85 - 0.2 * safeWordP()) {
                 return null;
             }
             animQueue.push({
@@ -400,13 +446,16 @@ function checkboard(id, inround = false) {
 
         function craft(result) {
             let val = result.val, blc = result.blc;
+            turnBlockCount++;
+            turnTileCount += blc;
             const quad = (hasUpgrade(63) && blc >= 4) ? 1.25 : 1;
+            const chain = (hasUpgrade(63) && turnBlockCount >= 2) ? 1.25 : 1;
 
-            if ([1, 3, 5].includes(val) && hasUpgrade(11)) state.basic[val - 1] += val / 10;
-            if ([2, 4, 6].includes(val) && hasUpgrade(12)) state.basic[val - 1] += val / 10;
+            if ([1, 3, 5].includes(val) && hasUpgrade(11)) for (const i of [0, 2, 4]) state.basic[i] += val / 10;
+            if ([2, 4, 6].includes(val) && hasUpgrade(12)) for (const i of [1, 3, 5]) state.basic[i] += val / 10;
             if ([4, 5, 6].includes(val) && hasUpgrade(13)) state.mult[2] += 0.02;
-            if ([1, 2, 3].includes(val) && hasUpgrade(14)) state.points = state.points + 0.05 * state.basic[val - 1] * state.bmult[val - 1];
-            if (hasUpgrade(16)) state.mult[1] += 0.005 * blc;
+            if ([1, 2, 3].includes(val) && hasUpgrade(14)) state.points = state.points + (upgradeLevel(66) >= 2 ? 0.075 : 0.05) * state.basic[val - 1] * state.bmult[val - 1];
+            if (hasUpgrade(16)) turnMult16 += 0.005 * blc;
             if (hasUpgrade(46)) {
                 state.basic[val - 1] += val / 6;
                 state.mult[0] += 0.075;
@@ -428,15 +477,18 @@ function checkboard(id, inround = false) {
 
             combo += 1;
             points += val / 3;
+            // 36 L3：同回合第 2 次起每次合成再 +0.35（加法：第2次=1+0.65+0.35=2.0）
+            if (hasUpgrade(36) && upgradeLevel(36) >= 3) combo += (turnBlockCount >= 2 ? 0.65 + 0.35 * (turnBlockCount - 1) : 0.65);
 
-            if ([1, 2, 3].includes(val) && hasUpgrade(41)) {
+            const rev41 = hasUpgrade(41) && (upgradeLevel(41) >= 3 ? (val === 1 || val === 2) : [1, 2, 3].includes(val));
+            if (rev41) {
                 score -= (state.basic[val - 1] * state.bmult[val - 1])
                     * (1 + (state.combo + combo) * (state.mult[0] + (hasUpgrade(52) ? state.mult[1] / 2 : 0)) + (blc - 3) * (state.mult[1] + (hasUpgrade(52) ? state.mult[0] / 2 : 0)))
-                    * state.mult[2] * quad;
+                    * state.mult[2] * quad * chain;
             } else {
                 score += (state.basic[val - 1] * state.bmult[val - 1])
                     * (1 + (state.combo + combo) * (state.mult[0] + (hasUpgrade(52) ? state.mult[1] / 2 : 0)) + (blc - 3) * (state.mult[1] + (hasUpgrade(52) ? state.mult[0] / 2 : 0)))
-                    * state.mult[2] * quad;
+                    * state.mult[2] * quad * chain;
             }
         }
     }
@@ -478,17 +530,21 @@ function checkboard(id, inround = false) {
         }
 
         if (positions.length > 0) {
-            let pos = positions[Math.floor(Math.random() * positions.length)];
-            let prob = { 1: 1.0, 2: 0.9, 3: 0.8, 4: 0.7, 5: 0.5 }[pos.value];
-            if (Math.random() < prob) state.board[pos.row][pos.col]++;
+            const n26 = positions.length;
+            const baseProb = { 1: 1.0, 2: 0.9, 3: 0.8, 4: 0.7, 5: 0.5 };
+            for (const pos of positions) {
+                if (Math.random() < baseProb[pos.value] / n26) state.board[pos.row][pos.col]++;
+            }
         }
 
         let { c, s, p } = checkboard(101, true);
         combo += c; score += s; points += p;
     }
 
-    if (hasUpgrade(34)) {
-        if (Math.random() < 0.5) {
+    const lvl34 = upgradeLevel(34);
+    if (lvl34) {
+        const chance34 = [0.33, 0.5, 0.66][Math.min(lvl34, 3) - 1];
+        if (Math.random() < chance34) {
             let { x, y } = idtoxy(id);
 
             let positions = [];
@@ -496,12 +552,14 @@ function checkboard(id, inround = false) {
                 for (let col = 0; col < SIZE; col++) {
                     if (col == x && row == y) continue;
                     let value = state.board[row][col];
-                    if (value == 1 || value == 2) positions.push({ col: col, row: row });
+                    if (lvl34 >= 3 ? (value >= 1 && value <= 3) : (value == 1 || value == 2)) positions.push({ col: col, row: row });
                 }
             }
 
-            if (positions.length > 0) {
-                let pos = positions[Math.floor(Math.random() * positions.length)];
+            const count34 = lvl34 === 1 ? 1 : (lvl34 === 2 ? 1 + Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 3));
+            for (let k = 0; k < count34 && positions.length > 0; k++) {
+                const pi = Math.floor(Math.random() * positions.length);
+                const pos = positions.splice(pi, 1)[0];
                 state.board[pos.row][pos.col] = 0;
             }
         }
@@ -519,7 +577,7 @@ function checkboard(id, inround = false) {
         }
 
         if (positions.length > 0 &&
-            (Math.random() < (hasUpgrade(53) ? getDiff() / 2 : getDiff()) - 1)) {
+            (Math.random() < getDiff() * (1 - safeWordP()) - 1)) {
             let pos = positions[Math.floor(Math.random() * positions.length)];
             state.board[pos.y][pos.x] = Math.floor(Math.random() * 5) + 1;
         }
@@ -528,7 +586,7 @@ function checkboard(id, inround = false) {
         combo += c; score += s; points += p;
     }
 
-    if (getDiff() > 2 && !hasUpgrade(53)) {
+    if (getDiff() * (1 - safeWordP()) > 2) {
         let positions = [];
         for (let y = 0; y < SIZE; y++) {
             for (let x = 0; x < SIZE; x++) {
@@ -564,7 +622,8 @@ function checkboard(id, inround = false) {
 
     if (hasUpgrade(25)) {
         let eng = state.points * 0.01;
-        state.points = state.points * 0.99;
+        if (state.points > 300 && eng > 3) eng = 3;
+        state.points = state.points - eng;
         for (let i = 0; i < 6; i++) state.bmult[i] += eng / (i + 1) / 6;
 
         let { c, s, p } = checkboard(101, true);
@@ -579,7 +638,11 @@ function checkboard(id, inround = false) {
     score *= getEffect(23, 1);
 
     if (hasUpgrade(54)) score = score / 2;
-    if (hasUpgrade(36)) combo *= 1.5;
+    // 16：一回合合成 5 块及以上 → 这一回合的 mult 提升 ×1.5
+    if (hasUpgrade(16) && turnMult16) state.mult[1] += turnMult16 * (turnTileCount >= 5 ? 1.5 : 1);
+    const l36 = upgradeLevel(36);
+    if (l36 === 1) combo *= 1.35;
+    else if (l36 === 2) combo *= 1.5;   // 3 级的加法已在 craft 内逐块处理
 
     if (combo == 0) {
         state.combo = hasUpgrade(61) ? state.combo / 3 : 0;
@@ -589,10 +652,11 @@ function checkboard(id, inround = false) {
     }
     state.getscore = score;
     state.score = Math.max(0, state.score + score);
-    state.points = state.points + points * (hasUpgrade(66) ? 1.25 : 1);
-    if (hasUpgrade(62) && combo == 0) state.points += 0.2;   // 聚能环：只在没有合成的回合
+    const l66 = upgradeLevel(66);
+    state.points = state.points + points * (l66 >= 2 ? 1.5 : (l66 === 1 ? 1.25 : 1));
+    if (hasUpgrade(62) && combo == 0) state.points += 0.2 + 0.00035 * state.round;   // 聚能环：只在没有合成的回合
 
-    if (hasUpgrade(36)) state.combo = Math.max(state.combo, 0.5);
+    if (l36) state.combo = Math.max(state.combo, [0.25, 0.5, 1][Math.min(l36, 3) - 1]);
 
     if (state.combo >= 2 && hasUpgrade(15)) state.mult[0] += 0.05;
 
@@ -600,7 +664,8 @@ function checkboard(id, inround = false) {
 
     if (hasUpgrade(44)) state.mult[2] += getDiff() / 50;
 
-    if (hasUpgrade(51)) state.score *= 1.01;
+    const l51 = upgradeLevel(51);
+    if (l51) state.score *= [1.005, 1.01, 1.02][Math.min(l51, 3) - 1];
 
     let isBoardFull = true;
     for (let y = 0; y < rows; y++) {
@@ -610,9 +675,9 @@ function checkboard(id, inround = false) {
         if (!isBoardFull) break;
     }
     if (isBoardFull && !state.end) {
-        if (hasUpgrade(56) && !state.worldUsed) {
-            // 第二次机会：第一次死局 → 清空盘面所有数字，继续游戏（仅一次）
-            state.worldUsed = true;
+        if (hasUpgrade(56) && state.worldUsed < upgradeLevel(56)) {
+            // 第二次机会：前 N 次死局（N=等级）各能清盘续命一次
+            state.worldUsed++;
             for (let sy = 0; sy < SIZE; sy++) for (let sx = 0; sx < SIZE; sx++) state.board[sy][sx] = 0;
             window.dispatchEvent(new CustomEvent('dashu:worldcleared'));
         } else {
@@ -625,14 +690,16 @@ function checkboard(id, inround = false) {
 /* ---------------- 购买升级 ---------------- */
 
 function buy(id) {
-    if (state.upgrades.indexOf(id) >= 0) return;
     if (state.offer.indexOf(id) < 0) return;
+    const maxLv = UPGRADES[id].maxLevel || 1;
+    const lvl = upgradeLevel(id);
+    if (lvl >= maxLv) return;
     const cost = upgradeCost(id);
     if (!(state.points >= cost)) return;
     state.points -= cost;
     state.upgrades.push(id);
     const u = UPGRADES[id];
-    if (u.onPurchase) u.onPurchase();
+    if (u.onPurchase) u.onPurchase(lvl + 1);
     save();
     render();
 }
@@ -667,7 +734,7 @@ function snapState() {
         s: state.score, p: state.points, c: state.combo, g: state.getscore, r: state.round,
         bs: state.basic.slice(), bm: state.bmult.slice(), m: state.mult.slice(),
         u: state.upgrades.slice(), o: state.offer.slice(),
-        e: state.end ? 1 : 0, w: state.worldUsed ? 1 : 0
+        e: state.end ? 1 : 0, w: state.worldUsed || 0
     };
 }
 
@@ -867,6 +934,7 @@ function render() {
     document.getElementById('points').textContent = fmt(state.points, 1);
     document.getElementById('round').textContent = state.round;
     document.getElementById('gay').textContent = hasUpgrade(45) ? '，而且你是Gay' : '';
+    document.getElementById('score').classList.toggle('rainbow', hasUpgrade(45));
     document.getElementById('gain').textContent = state.getscore != 0 ? `+${fmt(state.getscore)}` : '　';
     document.getElementById('combo').textContent = state.combo != 0 ? `${fmt(state.combo)} COMBO` : '　';
 
@@ -947,42 +1015,76 @@ function render() {
 
     const box = document.getElementById('upgrades');
     box.innerHTML = '';
-    // 顺序：未购买的（offer 原顺序） → 已购买且在 offer 里的 → 已购买但没 roll 到的
+    // 顺序：未购买的（offer 原顺序） → 已购买且在 offer 里的 → 已购买但没 roll 到的（去重）
     const offerNow = state.offer.slice();
     const unownedOffer = offerNow.filter(function (id) { return UPGRADES[id] && !hasUpgrade(id); });
     const ownedInOffer = offerNow.filter(function (id) { return UPGRADES[id] && hasUpgrade(id); });
-    const ownedNotInOffer = state.upgrades.filter(function (id) { return UPGRADES[id] && offerNow.indexOf(id) < 0; });
+    const ownedNotInOffer = [];
+    const seenOffer = {};
+    for (const id of state.upgrades) {
+        if (!UPGRADES[id] || offerNow.indexOf(id) >= 0 || seenOffer[id]) continue;
+        seenOffer[id] = 1; ownedNotInOffer.push(id);
+    }
     const upgradeShow = unownedOffer.concat(ownedInOffer, ownedNotInOffer);
+
     for (const id of upgradeShow) {
         const u = UPGRADES[id];
-        const owned = hasUpgrade(id);
+        const lvl = upgradeLevel(id);
+        const maxLv = u.maxLevel || 1;
+        const infinite = maxLv === Infinity;
+        const maxed = !infinite && lvl >= maxLv;
         const cost = upgradeCost(id);
+        const canBuy = !maxed && state.points >= cost;
         const div = document.createElement('div');
-        const canBuy = !owned && state.points >= cost;
-        div.className = 'upg' + (owned ? ' owned' : (canBuy ? ' can' : ''));
-        let price;
-        if (owned) price = '✓ 已拥有' + (u.effectDisplay ? '　' + u.effectDisplay() : '');
-        else price = `花费 ${fmtWhole(cost)} 能量`;
-        div.innerHTML = `<h3>${u.title}</h3><p>${u.desc}</p><p class="price">${price}</p>` + (canBuy ? '<span class="buybadge">可购买</span>' : '');
-        if (!owned) div.addEventListener('click', () => buy(id));
+        let cls = 'upg';
+        if (lvl > 0) cls += maxed ? ' owned' : ' upgradable';
+        if (canBuy) cls += ' can';
+        div.className = cls;
+
+        let name = u.title;
+        if (!infinite && maxLv > 1 && lvl > 0) name += ' ' + romanNum(maxed ? maxLv : lvl + 1);
+
+        let right = '';
+        if (lvl === 0 || !maxed) right = '<span class="upgprice energy">' + fmtWhole(cost) + ' 能量</span>';
+        else if (u.effectDisplay) right = '<span class="upgprice stat">' + u.effectDisplay() + '</span>';
+
+        let html = '<div class="upghead"><h3>' + name + '</h3>' + right + '</div>';
+
+        if (lvl === 0) {
+            html += '<div class="upgsub">效果</div><div class="upgdesc">' + descFor(id, 1) + '</div>';
+        } else if (maxed || infinite) {
+            html += '<div class="upgsub">效果</div><div class="upgdesc">' + descFor(id, lvl) + '</div>';
+        } else {
+            html += '<div class="upgsub">当前效果</div><div class="upgdesc">' + descFor(id, lvl) + '</div>' +
+                    '<div class="upgsub">升级效果</div><div class="upgnext">' + descFor(id, lvl + 1) + '</div>';
+        }
+        if (canBuy) html += '<span class="buybadge">可购买</span>';
+        div.innerHTML = html;
+        if (canBuy) div.addEventListener('click', () => buy(id));
         box.appendChild(div);
     }
 
-    // 已拥有的升级：常驻显示（与每次刷新的 offer 无关）
+    // 已拥有的升级：常驻显示（去重，多级带罗马数字）
     const ownedBox = document.getElementById('owned');
     if (ownedBox) {
         if (!state.upgrades.length) {
             ownedBox.innerHTML = '<span class="ownednone">暂无</span>';
         } else {
-            ownedBox.innerHTML = state.upgrades.filter(function (id) { return UPGRADES[id]; }).map(function (id) {
+            const seenOwned = {};
+            const pills = [];
+            for (const id of state.upgrades) {
+                if (!UPGRADES[id] || seenOwned[id]) continue;
+                seenOwned[id] = 1;
                 const u = UPGRADES[id];
-                let s = u.title;
+                const ml = u.maxLevel || 1;
+                const lv = upgradeLevel(id);
+                let s = u.title + (ml > 1 && ml !== Infinity ? ' ' + romanNum(lv) : '');
                 if (u.effectDisplay) { try { s += '　' + u.effectDisplay(); } catch (e) { } }
-                return '<span class="ownedpill">' + s + '</span>';
-            }).join('');
+                pills.push('<span class="ownedpill">' + s + '</span>');
+            }
+            ownedBox.innerHTML = pills.join('');
         }
     }
-
     const pbtn = document.getElementById('undobtn');
     if (pbtn) pbtn.hidden = !getSettings().practice || practiceHist.length === 0;
     const gbEl = document.getElementById('giveupbtn');
@@ -1039,5 +1141,5 @@ if (typeof document !== 'undefined') {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { state, start, cellClick, buy, checkboard, getDiff, getWeight, getRandomNum, hasUpgrade, UPGRADES, getEffect, upgradeCost };
+    module.exports = { state, start, cellClick, buy, checkboard, getDiff, getWeight, getRandomNum, hasUpgrade, UPGRADES, getEffect, upgradeCost, upgradeLevel, effectValue, descFor, romanNum, getWeightParts, safeWordP };
 }

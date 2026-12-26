@@ -294,23 +294,31 @@ table#leaderboard tr:nth-child(3) td:first-child { color: var(--bronze); font-we
   position: relative;
   width: 268px; min-height: 112px; padding: 10px 12px;
   background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-  cursor: pointer; user-select: none;
+  user-select: none;
   transition: border-color .15s, background .15s, transform .06s;
 }
-.upg h3 { margin: 0 0 4px; font-size: 16px; color: var(--fg); }
-.upg p { margin: 0; font-size: 12.5px; color: var(--dim); line-height: 1.5; }
-.upg .price { margin-top: 6px; color: var(--fg); font-size: 13px; }
+.upg .upghead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.upg h3 { margin: 0; font-size: 16px; color: var(--fg); font-weight: 700; }
+.upg .upgprice { font-size: 13px; white-space: nowrap; }
+.upg .upgprice.energy { color: var(--uc-energy); }
+.upg .upgprice.stat { color: var(--uc-value); }
+.upg .upgsub { margin-top: 6px; font-size: 11px; color: var(--dim); letter-spacing: 1px; }
+.upg .upgdesc { font-size: 12.5px; color: var(--fg); line-height: 1.45; }
+.upg .upgnext { font-size: 12.5px; color: var(--green); line-height: 1.45; }
 .upg.can {
   border: 2px solid var(--gold);
   background: var(--upg-can-bg);
   animation: canpulse 1.5s ease-in-out infinite;
+  cursor: pointer;
 }
 .upg.can h3 { color: var(--gold2); }
-.upg.can .price { color: var(--gold2); font-weight: bold; }
 .upg.can:hover { filter: brightness(1.15); }
 .upg.owned { border-color: var(--upg-owned-bd); background: var(--upg-owned-bg); cursor: default; }
-.upg.owned .price { color: var(--green); }
-.buybadge {
+.upg.owned h3 { color: var(--gold); }
+.upg.upgradable { border-color: var(--upg-owned-bd); background: var(--upg-owned-bg); }
+.upg.upgradable h3 { color: var(--gold); }
+.upg.upgradable.can { border-color: var(--gold); animation: canpulse 1.5s ease-in-out infinite; cursor: pointer; }
+.upg.upgradable.can h3 { color: var(--gold); }.buybadge {
   position: absolute; top: -10px; right: 10px;
   background: var(--gold); color: #2a1a00;
   font-size: 12px; font-weight: bold; letter-spacing: 1px;
@@ -458,3 +466,20 @@ html[data-anim="none"] .cell { transition: none; }
 
 /* ---------- 休闲模式 ---------- */
 .practicetag.casualtag { border-color: var(--green); color: var(--green); }
+
+/* ---------- 升级卡配色（多主题） ---------- */
+:root, html[data-theme="road"] { --uc-energy: #c79cff; --uc-value: #66b3ff; }
+html[data-theme="fox"] { --uc-energy: #eb72ff; --uc-value: #58c8ff; }
+html[data-theme="aqua"] { --uc-energy: #c9a8ff; --uc-value: #8fd0ff; }
+html[data-theme="light"] { --uc-energy: #7a3fb8; --uc-value: #1565c0; }
+html[data-theme="bloody"] { --uc-energy: #ffa3e6; --uc-value: #66c7ff; }
+
+/* ---------- 1001：彩虹分数 ---------- */
+#score.rainbow {
+  background: linear-gradient(90deg, #ff5f6d, #ffc371, #47cf73, #43cea2, #4ea1ff, #a17fe0, #ff5f6d);
+  background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent !important; -webkit-text-fill-color: transparent;
+  animation: rainbowmove 3s linear infinite;
+}
+@keyframes rainbowmove { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }

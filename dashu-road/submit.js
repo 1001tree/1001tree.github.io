@@ -94,7 +94,7 @@
     });
 
     window.addEventListener('dashu:worldcleared', function () {
-        msg('「第二次机会」触发：第一次死局，盘面已清空，继续！');
+        msg('「第二次机会」触发：盘面已清空，继续！');
     });
 
     window.addEventListener('load', async function () {
