@@ -481,6 +481,7 @@ function checkboard(id, inround = false) {
 
         function craft(result) {
             let val = result.val, blc = result.blc;
+            const gainScore0 = score, gainPoints0 = points, gainStatePoints0 = state.points;
             turnBlockCount++;
             turnTileCount += blc;
             const quad = (hasUpgrade(63) && blc >= 4) ? 1.25 : 1;
@@ -524,6 +525,14 @@ function checkboard(id, inround = false) {
                 score += (state.basic[val - 1] * state.bmult[val - 1])
                     * (1 + (state.combo + combo) * (state.mult[0] + (hasUpgrade(52) ? state.mult[1] / 2 : 0)) + (blc - 3) * (state.mult[1] + (hasUpgrade(52) ? state.mult[0] / 2 : 0)))
                     * state.mult[2] * quad * chain;
+            }
+
+            // 「完整」动画用：这次合成获得的分数 / 能量（能量含 14、46 的额外，按 66 倍率计）
+            if (animQueue.length) {
+                const evt = animQueue[animQueue.length - 1];
+                const k66 = upgradeLevel(66) >= 2 ? 1.5 : (upgradeLevel(66) === 1 ? 1.25 : 1);
+                evt.gainScore = score - gainScore0;
+                evt.gainEnergy = (points - gainPoints0) * k66 + (state.points - gainStatePoints0);
             }
         }
     }
@@ -911,6 +920,23 @@ function slideFall(ev, after) {
         }
     }
 }
+function showGainPop(ev) {
+    if (!ev || (ev.gainScore == null && ev.gainEnergy == null)) return;
+    const el = cellEls[ev.ty * SIZE + ev.tx];
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    let h = '';
+    if (ev.gainScore) h += '<div class="gscore">' + (ev.gainScore > 0 ? '+' : '') + fmt(ev.gainScore) + '</div>';
+    if (ev.gainEnergy) h += '<div class="genergy">' + (ev.gainEnergy > 0 ? '+' : '') + fmt(ev.gainEnergy) + '</div>';
+    if (!h) return;
+    const d = document.createElement('div');
+    d.className = 'gainpop';
+    d.style.left = (r.left + r.width / 2) + 'px';
+    d.style.top = (r.top + r.height / 2) + 'px';
+    d.innerHTML = h;
+    document.body.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 900);
+}
 function playMergeAnimation(q) {
     animLock = true;
     const finalBoard = state.board.map(function (r) { return r.slice(); });
@@ -947,6 +973,7 @@ function playMergeAnimation(q) {
             paintBoard(after);
             // 这一步合成之后变化的格子也 pop
             popFlat(beforeFlat, after.flat());
+            showGainPop(ev);
             i++;
             setTimeout(step, 60);
         }, 260);

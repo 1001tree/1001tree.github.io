@@ -483,3 +483,9 @@ html[data-theme="bloody"] { --uc-energy: #ffa3e6; --uc-value: #66c7ff; }
   animation: rainbowmove 3s linear infinite;
 }
 @keyframes rainbowmove { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+
+/* ---------- 完整动画：合成弹出的收获（金色分数 / 绿色能量） ---------- */
+.gainpop { position: fixed; z-index: 45; pointer-events: none; display: flex; flex-direction: column; align-items: center; line-height: 1.15; font-weight: bold; text-align: center; text-shadow: 0 1px 4px rgba(0,0,0,.9); animation: gainfloat .85s ease-out forwards; white-space: nowrap; }
+.gainpop .gscore { color: var(--gold); font-size: 18px; }
+.gainpop .genergy { color: var(--green); font-size: 15px; }
+@keyframes gainfloat { 0% { opacity: 0; transform: translate(-50%, -30%); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -160%); } }
