@@ -1,4 +1,4 @@
-# 大数之路 —— 更新已部署的服务器（从 GitHub 拉最新 → 覆盖 C:\dashu-road → 重启计划任务）
+﻿# 大数之路 —— 更新已部署的服务器（从 GitHub 拉最新 → 覆盖 C:\dashu-road → 重启计划任务）
 #   powershell -NoProfile -ExecutionPolicy Bypass -File update.ps1
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -18,6 +18,21 @@ Get-ChildItem $src -File | Where-Object { $_.Extension -in '.html', '.css', '.js
     Copy-Item $_.FullName (Join-Path $dest $_.Name) -Force
 }
 
+# 用系统 node（PATH 里的那个），不再使用旧的 C:\node\node.exe
+$nodeExe = $null
+$fc = Get-Command node -ErrorAction SilentlyContinue
+if ($fc) { $nodeExe = $fc.Source }
+if ($nodeExe) {
+    $task = Get-ScheduledTask -TaskName 'dashu-road' -ErrorAction SilentlyContinue
+    if ($task) {
+        $curExe = ($task.Actions | Select-Object -First 1).Execute
+        if ($curExe -ne $nodeExe) {
+            Write-Host ('switch scheduled task node: ' + $curExe + ' -> ' + $nodeExe)
+            $newAction = New-ScheduledTaskAction -Execute $nodeExe -Argument 'server.js' -WorkingDirectory $dest
+            Register-ScheduledTask -TaskName 'dashu-road' -Action $newAction -Trigger (New-ScheduledTaskTrigger -AtStartup) -User 'SYSTEM' -RunLevel Highest -Force | Out-Null
+        }
+    }
+}
 Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*server.js*' } | ForEach-Object {
     Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
 }

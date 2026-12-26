@@ -1,4 +1,4 @@
-# 大数之路 —— Windows Server 一键部署（管理员 PowerShell 运行）
+﻿# 大数之路 —— Windows Server 一键部署（管理员 PowerShell 运行）
 #   powershell -NoProfile -ExecutionPolicy Bypass -File bootstrap.ps1
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -23,20 +23,7 @@ Write-Host '[2/5] 检查 Node.js...'
 $nodeExe = $null
 $fc = Get-Command node -ErrorAction SilentlyContinue
 if ($fc) { $nodeExe = $fc.Source }
-elseif (Test-Path 'C:\node\node.exe') { $nodeExe = 'C:\node\node.exe' }
-else {
-    $idx = (Invoke-WebRequest -Uri 'https://nodejs.org/dist/latest-v22.x/' -UseBasicParsing).Content
-    $m = [regex]::Match($idx, 'node-v22\.[0-9.]+-win-x64\.zip')
-    if (-not $m.Success) { throw '找不到 Node 22 win-x64 下载' }
-    $nzip = Join-Path $env:TEMP $m.Value
-    Invoke-WebRequest -Uri ('https://nodejs.org/dist/latest-v22.x/' + $m.Value) -OutFile $nzip -UseBasicParsing
-    $ntmp = Join-Path $env:TEMP ('node-unzip-' + [guid]::NewGuid().ToString('N'))
-    Expand-Archive -Path $nzip -DestinationPath $ntmp -Force
-    $inner = Get-ChildItem $ntmp -Directory | Select-Object -First 1
-    if (Test-Path 'C:\node') { Remove-Item 'C:\node' -Recurse -Force }
-    Move-Item $inner.FullName 'C:\node'
-    $nodeExe = 'C:\node\node.exe'
-}
+if (-not $nodeExe) { throw '找不到 node（请先安装 Node.js 并把 node 加入 PATH）' }
 & $nodeExe --version
 
 Write-Host '[3/5] 防火墙放行 TCP 80...'
