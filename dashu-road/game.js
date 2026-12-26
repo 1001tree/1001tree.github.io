@@ -315,6 +315,7 @@ function undoMove() {
     animQueue = [];
     animLock = false;
     if (currentRecord && currentRecord.states && currentRecord.states.length > 1) currentRecord.states.pop();
+    saveLiveRecord();
     save();
     render();
 }
@@ -650,6 +651,7 @@ function load() {
 /* ---------------- 本地游玩记录（全程盘面，可回放） ---------------- */
 
 const REC_KEY = 'dashu-records-v1';
+const REC_LIVE_KEY = 'dashu-record-live-v1';
 let currentRecord = null;
 
 function snapState() {
@@ -669,8 +671,26 @@ function loadRecords() {
     } catch (e) { return []; }
 }
 
+function saveLiveRecord() {
+    try {
+        if (currentRecord) localStorage.setItem(REC_LIVE_KEY, JSON.stringify(currentRecord));
+        else localStorage.removeItem(REC_LIVE_KEY);
+    } catch (e) { }
+}
+
+function loadLiveRecord() {
+    try {
+        const s = localStorage.getItem(REC_LIVE_KEY);
+        if (!s) return null;
+        const r = JSON.parse(s);
+        if (r && Array.isArray(r.states) && r.states.length > 0) return r;
+    } catch (e) { }
+    return null;
+}
+
 function beginRecord() {
     currentRecord = { score: 0, round: 0, states: [snapState()] };
+    saveLiveRecord();
 }
 
 function recordStep() {
@@ -680,6 +700,8 @@ function recordStep() {
         currentRecord.score = state.score;
         currentRecord.round = state.round;
         finishRecord();
+    } else {
+        saveLiveRecord();
     }
 }
 
@@ -694,6 +716,7 @@ function finishRecord() {
         let txt = JSON.stringify(arr);
         while (txt.length > 3000000 && arr.length > 1) { arr.pop(); txt = JSON.stringify(arr); }
         localStorage.setItem(REC_KEY, txt);
+        localStorage.removeItem(REC_LIVE_KEY);
     } catch (e) { }
 }
 /* ---------------- 合成动画（完整模式） ---------------- */
@@ -985,8 +1008,16 @@ function init() {
 
     bound = true;
     load();
-    if (state.end) start();
-    else render();
+    if (state.end) {
+        start();
+    } else {
+        // 中途刷新/续玩：尽量接上未完成这局的回放（states 数 == round+1 才对得上）
+        const live = loadLiveRecord();
+        if (live && live.states.length === state.round + 1) currentRecord = live;
+        else beginRecord();
+        saveLiveRecord();
+        render();
+    }
 }
 
 if (typeof document !== 'undefined') {
