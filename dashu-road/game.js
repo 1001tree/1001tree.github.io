@@ -18,7 +18,7 @@ const UPGRADES = {
     23: { title: '厚积薄发', desc: '你需要拥有分数压缩才能购买这个，你的分数获取基于log2(分数)²提升', cost: () => (hasUpgrade(22) ? 37 : Infinity), effectDisplay: () => `×${fmt(effectValue(23))}` },
     24: { title: '为坠落的点数命名', desc: '每回合点数会下落一格', cost: 24 },
     25: { title: '能量献祭', desc: '每回合消耗1%能量并转换为点数分倍率；能量大于300时最多只消耗3点', cost: 7 },
-    26: { title: '超级电池', desc: '每回合对每个点数独立判定升级，成功率=基础概率÷有效点数数量', cost: 35 },
+    26: { title: '超级电池', desc: '每回合对每个点数独立判定升级，成功率=基础概率÷所有有数字格子的数量', cost: 35 },
     31: { title: '升级!升级!升级!', maxLevel: 2, costs: [12, 24], desc: ['增加升级的刷新数量由4至8', '增加升级的刷新数量由8至12'] },
     32: { title: '炸弹', desc: '固定8%概率生成炸弹，炸掉一个块', cost: 20 },
     33: { title: '弱化药剂', maxLevel: 5, costs: [10, 18, 44, 96, 142], desc: ['降低16%难度', '降低20%难度', '降低25%难度', '降低33%难度', '降低42%难度'] },
@@ -556,16 +556,18 @@ function checkboard(id, inround = false) {
         let { x, y } = idtoxy(id);
 
         let positions = [];
+        let numbered = 0;   // 所有有数字的格子数（1~6），作为除数
         for (let row = 0; row < SIZE; row++) {
             for (let col = 0; col < SIZE; col++) {
-                if (col == x && row == y) continue;
                 let value = state.board[row][col];
+                if (value >= 1 && value <= 6) numbered++;
+                if (col == x && row == y) continue;
                 if (value >= 1 && value <= 5) positions.push({ col: col, row: row, value: value });
             }
         }
 
-        if (positions.length > 0) {
-            const n26 = positions.length;
+        if (positions.length > 0 && numbered > 0) {
+            const n26 = numbered;
             const baseProb = { 1: 1.0, 2: 0.9, 3: 0.8, 4: 0.7, 5: 0.5 };
             for (const pos of positions) {
                 if (Math.random() < baseProb[pos.value] / n26) state.board[pos.row][pos.col]++;
