@@ -13,7 +13,7 @@
 
     async function loadMe() {
         try {
-            var r = await fetch('/api/me');
+            var r = await fetch('/api/me', { credentials: 'same-origin' });
             var d = await r.json();
             if (d && d.name) {
                 $('whoami').textContent = '已登录：' + d.name;

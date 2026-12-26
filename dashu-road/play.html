@@ -6,6 +6,7 @@
 <title>大数之路 · 游玩</title>
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
+<script src="settings.js"></script>
 </head>
 <body>
 <header class="bar">
@@ -15,6 +16,7 @@
   <div class="spacer"></div>
   <span id="whoami" class="whoami"></span>
   <a class="btn ghost" href="profile.html">个人</a>
+  <a class="btn ghost" href="index.html">首页</a>
 </header>
 
 <main class="game">
@@ -24,13 +26,16 @@
       <span class="hs">能量 <b id="points" class="v">0</b></span>
       <span class="hs">回合 <b id="round" class="v">0</b></span>
       <span id="gay" class="gay"></span>
+      <button id="undobtn" class="btn" hidden>↩ 撤回</button>
+      <span id="practicetag" class="practicetag" hidden>练习模式</span>
+      <span id="noscores" class="practicetag noscores" hidden>本局不计分</span>
+      <button id="giveupbtn" class="btn ghost giveupbtn">放弃本局</button>
     </div>
     <div class="hudrow sub">
       <span id="gain" class="gain">　</span>
       <span id="combo" class="combo">　</span>
     </div>
   </section>
-
   <div id="gameover" class="gameover" hidden>游戏结束！</div>
   <div id="submitmsg" class="submitmsg"></div>
 
@@ -40,6 +45,13 @@
       <div class="handrow">
         <div class="handlabel">你的手上拿着</div>
         <div id="hand" class="hand"></div>
+        <div class="handnextbox">
+          <div class="handlabel small">接下来</div>
+          <div class="handnexts">
+            <div id="next1" class="handnext"></div>
+            <div id="next2" class="handnext"></div>
+          </div>
+        </div>
       </div>
       <div class="block">
         <div class="h">出现概率</div>
@@ -62,6 +74,7 @@
 
   <section class="shop">
     <div class="shoph">升级 <span id="nextrefresh"></span></div>
+    <div class="ownedbox"><div class="h">已拥有的升级</div><div id="owned" class="ownedlist"></div></div>
     <div id="upgrades" class="upgrades"></div>
   </section>
 </main>
@@ -74,6 +87,7 @@
     <div class="dlgbtns">
       <button id="uploadbtn" class="btn">上传成绩</button>
       <button id="skipbtn" class="btn ghost">不上传</button>
+      <a id="loginlink" class="btn ghost" href="index.html" hidden>去登录</a>
       <a class="btn ghost" href="index.html">回首页</a>
     </div>
   </div>

@@ -9,7 +9,7 @@
     }
 
     async function api(path, body) {
-        var opt = { method: body ? 'POST' : 'GET', headers: {} };
+        var opt = { method: body ? 'POST' : 'GET', headers: {}, credentials: 'same-origin' };
         if (body) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
         try {
             var r = await fetch(path, opt);

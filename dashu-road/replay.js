@@ -1,6 +1,7 @@
 'use strict';
 
 (function () {
+    var UPGRADE_TITLES = {"11":"奇数专精","12":"偶数专精","13":"大数字","14":"小数字","15":"COMBO!!!","16":"MULT!!!","21":"胖宝宝可爱喵","22":"分数压缩","23":"厚积薄发","24":"为坠落的点数命名","25":"能量献祭","26":"超级电池","31":"升级!升级!升级!","32":"炸弹","33":"弱化药剂","34":"腐化","35":"Basic Farm","36":"连击保持器","41":"反物质","42":"幸运6点","43":"清洁能源","44":"难度驱动","45":"1001","46":"Elemental","51":"利息","52":"相濡以沫","53":"安全词","54":"集中精力","55":"资产清算","56":"第二次机会","61":"余温","62":"聚能环","63":"四连击","64":"炸弹改造","66":"丰收"};
     var $ = function (id) { return document.getElementById(id); };
     var SIZE = 6;
 
@@ -55,6 +56,8 @@
         hand.style.backgroundColor = hc.backgroundColor;
         hand.style.borderColor = hc.borderColor;
         $('mults').innerHTML = '<div>COMBO倍率 +' + (+st.m[0]).toFixed(2) + '</div><div>MUTI倍率 +' + (+st.m[1]).toFixed(2) + '</div><div>基础分倍率 ×' + (+st.m[2]).toFixed(2) + '</div>';
+        var ownedIds = st.u || [];
+        $('rowned').innerHTML = ownedIds.length ? ownedIds.map(function (id) { return '<span class="ownedpill">' + (UPGRADE_TITLES[id] || ('#' + id)) + '</span>'; }).join('') : '<span class="ownednone">暂无</span>';
         $('range').value = idx;
         $('prev').disabled = idx <= 0;
         $('next').disabled = idx >= rec.states.length - 1;

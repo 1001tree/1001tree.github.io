@@ -282,7 +282,8 @@ table#leaderboard tr:nth-child(3) td:first-child { color: var(--bronze); font-we
 }
 .block .h { color: var(--dim); font-size: 12px; letter-spacing: 1px; margin-bottom: 3px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; font-size: 14px; color: var(--fg); }
-#mults, #diffbox { display: grid; gap: 2px; font-size: 14px; }
+#diffbox { display: grid; gap: 2px; font-size: 14px; }
+#mults { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; font-size: 14px; }
 
 .shop { margin-top: 26px; }
 .shoph { font-size: 19px; letter-spacing: 2px; margin-bottom: 8px; color: var(--gold2); }
@@ -369,3 +370,84 @@ table#leaderboard tr:nth-child(3) td:first-child { color: var(--bronze); font-we
 .panel.danger h2 { color: var(--danger-fg); }
 .panel.danger .btn { border-color: var(--danger-bd); background: var(--danger-btn); }
 .panel.danger .btn:hover { background: var(--danger-btn-hover); border-color: var(--danger-fg); }
+
+/* ---------- 已拥有的升级（常驻显示） ---------- */
+.ownedbox { margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.ownedbox .h { color: var(--dim); font-size: 12px; letter-spacing: 1px; margin-bottom: 4px; }
+.ownedlist { display: flex; flex-wrap: wrap; gap: 6px; }
+.ownedpill { display: inline-block; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--upg-owned-bd); background: var(--upg-owned-bg); color: var(--green); font-size: 13px; }
+.ownednone { color: var(--dim); font-size: 13px; }
+
+/* ---------- 合成小动效 ---------- */
+@keyframes cellpop { from { transform: scale(.55); opacity: .25; } to { transform: scale(1); opacity: 1; } }
+.cell.pop { animation: cellpop .18s ease; }
+.hand.pop { animation: cellpop .18s ease; }
+@media (prefers-reduced-motion: reduce) { .cell.pop, .hand.pop { animation: none; } }
+
+/* ---------- 首页教程（两栏） ---------- */
+.tutorial { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.tutlist { margin: 6px 0 4px; padding-left: 22px; font-size: 14px; line-height: 1.75; }
+.tutlist li { margin-bottom: 4px; }
+.tutformula { font-size: 14px; line-height: 1.7; }
+.tutformula p { margin: 6px 0; }
+.tutformula code { background: rgba(var(--glowc), .12); padding: 0 5px; border-radius: 4px; font-family: Consolas, monospace; }
+.tutformula pre { margin: 4px 0 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--input-bg); overflow-x: auto; font-family: Consolas, monospace; font-size: 13px; line-height: 1.55; }
+@media (max-width: 720px) { .tutorial { grid-template-columns: 1fr; } }
+
+/* ---------- 移动端小修 ---------- */
+.dialog { min-width: 0; width: min(92vw, 380px); }
+.dlgbtns .btn { flex: 1 1 auto; touch-action: manipulation; }
+.btn { touch-action: manipulation; }
+@media (max-width: 720px) { .authform input { font-size: 16px; } }
+
+/* 教程列在窄屏会因 pre 的 min-content 撑宽 —— 收缩约束 */
+.tutorial > * { min-width: 0; }
+.tutlist, .tutformula { overflow-wrap: anywhere; }
+.tutformula pre { max-width: 100%; }
+
+/* ---------- 设置 ---------- */
+.settings { padding: 10px 16px; }
+.settings .setrow { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin: 4px 0; font-size: 14px; }
+.settings .setlabel { color: var(--dim); font-size: 13px; min-width: 34px; }
+.settings label.opt { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
+.settings input { accent-color: var(--gold); }
+.settings .hint { color: var(--dim); font-size: 12px; }
+.practicetag { display: inline-block; padding: 0 8px; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold); font-size: 12px; }
+#undobtn { height: 28px; padding: 0 10px; font-size: 13px; }
+
+/* ---------- 完整合成动画 ---------- */
+.mergeghost { position: fixed; z-index: 30; border-style: solid; border-width: 5px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: bold; line-height: 1; color: #eee; -webkit-text-stroke: 1px #000; pointer-events: none; box-sizing: border-box; transition: transform .24s ease-in, opacity .24s ease-in; }
+@keyframes mergetargetpop { 0% { transform: scale(1); } 50% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.cell.mergetarget { animation: mergetargetpop .24s ease; }
+html[data-anim="none"] .cell { transition: none; }
+@media (prefers-reduced-motion: reduce) { .mergeghost { display: none; } }
+
+/* ---------- 设置模态框（右上角「设置」按钮打开） ---------- */
+.settings-dialog { width: min(92vw, 430px); }
+.settings-dialog .setrow { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin: 10px 0 4px; font-size: 15px; }
+.settings-dialog .setlabel { color: var(--dim); font-size: 13px; min-width: 34px; }
+.settings-dialog label.opt { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
+.settings-dialog input { accent-color: var(--gold); }
+.settings-dialog .sethint { color: var(--dim); font-size: 12px; line-height: 1.6; margin: 2px 0 6px; }
+.settings-dialog .dlgbtns { margin-top: 14px; }
+
+/* ---------- 手牌预览（接下来两个） ---------- */
+.handnextbox { margin-left: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.handnexts { display: flex; gap: 8px; }
+.handnext { width: 44px; height: 44px; border-radius: 50%; border: 4px solid #cfcfcf; background: #fff; color: #eee; font-size: 22px; font-weight: bold; line-height: 1; display: flex; align-items: center; justify-content: center; -webkit-text-stroke: 1px #000; opacity: .92; }
+.handlabel.small { font-size: 12px; }
+.hand.nextpop { }
+
+/* ---------- 详细公式（小字） ---------- */
+.detailformulas .dfline { font-size: 11.5px; line-height: 1.65; color: var(--dim); }
+.detailformulas .dfline sub, .detailformulas .dfline sup { font-size: 9px; }
+
+.practicetag.noscores { border-color: var(--pink); color: var(--pink); }
+
+
+/* ---------- 详细公式（条目下方小字） ---------- */
+.gitem { min-width: 0; }
+.dfx { font-size: 11px; line-height: 1.45; color: var(--dim); white-space: normal; }
+
+.giveupbtn { margin-left: auto; }
+

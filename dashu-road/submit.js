@@ -5,22 +5,41 @@
     var me = null;
     var busy = false;
     var last = null;
+    var PENDING_KEY = 'dashu-pending-v1';
 
     function $(id) { return document.getElementById(id); }
 
     function msg(t) { var el = $('submitmsg'); if (el) el.textContent = t || ''; }
 
+    function readPending() {
+        try {
+            var s = localStorage.getItem(PENDING_KEY);
+            if (!s) return null;
+            var d = JSON.parse(s);
+            if (d && typeof d.score === 'number' && typeof d.round === 'number') return d;
+        } catch (e) { }
+        return null;
+    }
+
+    function savePending(d) {
+        try { localStorage.setItem(PENDING_KEY, JSON.stringify({ score: d.score, round: d.round })); } catch (e) { }
+    }
+
+    function clearPending() {
+        try { localStorage.removeItem(PENDING_KEY); } catch (e) { }
+    }
+
     async function jget(path) {
-        try { var r = await fetch(path); return await r.json(); } catch (e) { return null; }
+        try { var r = await fetch(path, { credentials: 'same-origin' }); return await r.json(); } catch (e) { return null; }
     }
 
     async function jpost(path, body) {
         try {
-            var r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            var r = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
             var d = null;
             try { d = await r.json(); } catch (e) { }
-            return { ok: r.ok, data: d };
-        } catch (e) { return { ok: false, data: null }; }
+            return { ok: r.ok, status: r.status, data: d };
+        } catch (e) { return { ok: false, status: 0, data: null }; }
     }
 
     async function refreshMe() {
@@ -32,10 +51,13 @@
 
     function openPrompt(d) {
         last = d;
+        savePending(d);
         $('dlgscore').textContent = '得分 ' + Math.round(d.score) + ' · 回合 ' + d.round;
         $('overlay').hidden = false;
+        $('uploadbtn').textContent = '上传成绩';
         $('uploadbtn').hidden = !me;
         $('uploadbtn').disabled = false;
+        $('loginlink').hidden = !!me;
         if (me) $('dlgtext').textContent = '要把成绩上传到排行榜吗？';
         else $('dlgtext').textContent = '未登录 —— 登录后才能上传成绩（本局回放已保存在本机）。';
     }
@@ -46,16 +68,25 @@
         try {
             var r = await jpost('/api/score', { score: last.score, round: last.round });
             if (r.ok) {
+                clearPending();
                 $('dlgtext').textContent = '已上传：' + Math.round(last.score) + ' 分，最佳 ' + Math.round(r.data.best) + ' 分';
                 $('uploadbtn').hidden = true;
+                $('loginlink').hidden = true;
             } else {
-                $('dlgtext').textContent = (r.data && r.data.error) || '提交失败';
+                if (r.status === 401) { me = null; $('loginlink').hidden = false; }
+                $('dlgtext').textContent = ((r.data && r.data.error) || '提交失败') + ' —— 可以点「重试上传」';
+                $('uploadbtn').textContent = '重试上传';
             }
         } finally { busy = false; }
     }
 
     window.addEventListener('dashu:gameover', function (e) {
-        openPrompt(e.detail || { score: 0, round: 0 });
+        var d = e.detail || { score: 0, round: 0 };
+        if (d.undoUsed) {
+            msg('本局撤回过 —— 不计分，不会上传成绩。');
+            return;
+        }
+        openPrompt(d);
     });
 
     window.addEventListener('dashu:worldcleared', function () {
@@ -66,8 +97,13 @@
         await refreshMe();
         $('uploadbtn').addEventListener('click', doUpload);
         $('skipbtn').addEventListener('click', function () {
+            clearPending();
             $('overlay').hidden = true;
             msg('已跳过上传（回放已保存在这台设备的「个人」页）');
         });
+
+        // 上次死局后页面被重载/关掉 —— 把没结算的成绩补弹出来
+        var p = readPending();
+        if (p && $('overlay').hidden) openPrompt(p);
     });
 })();
