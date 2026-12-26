@@ -164,6 +164,18 @@ function safeWordP() {
     return l ? [0.45, 0.55, 2 / 3][Math.min(l, 3) - 1] : 0;
 }
 
+function effDiff() {
+    // 难度惩罚用的有效难度（53「安全词」按 p 削弱；和 getDiff 的区别只在这里）
+    return getDiff() * (1 - safeWordP());
+}
+
+function skipMergeChance() {
+    // 难度 2→3：跳过合成概率 0%→85% 线性增加；≥3 封顶 85%
+    const d = effDiff();
+    if (d <= 2) return 0;
+    return Math.min(1, d - 2) * 0.85;
+}
+
 function getDiff() {
     let score = state.score;
     let round = state.round;
@@ -425,7 +437,8 @@ function checkboard(id, inround = false) {
         }
 
         if (block.length >= 3) {
-            if (getDiff() * (1 - safeWordP()) > 2 && Math.random() < 0.85 - 0.2 * safeWordP()) {
+            const skipChance = skipMergeChance();
+            if (skipChance > 0 && Math.random() < skipChance) {
                 return null;
             }
             animQueue.push({
@@ -590,7 +603,7 @@ function checkboard(id, inround = false) {
         combo += c; score += s; points += p;
     }
 
-    if (getDiff() > 1) {
+    if (effDiff() > 1) {
         let positions = [];
         for (let y = 0; y < SIZE; y++) {
             for (let x = 0; x < SIZE; x++) {
@@ -599,7 +612,7 @@ function checkboard(id, inround = false) {
         }
 
         if (positions.length > 0 &&
-            (Math.random() < getDiff() * (1 - safeWordP()) - 1)) {
+            (Math.random() < effDiff() - 1)) {
             let pos = positions[Math.floor(Math.random() * positions.length)];
             state.board[pos.y][pos.x] = Math.floor(Math.random() * 5) + 1;
         }
@@ -608,7 +621,7 @@ function checkboard(id, inround = false) {
         combo += c; score += s; points += p;
     }
 
-    if (getDiff() * (1 - safeWordP()) > 2) {
+    if (effDiff() > 2) {
         let positions = [];
         for (let y = 0; y < SIZE; y++) {
             for (let x = 0; x < SIZE; x++) {
@@ -625,7 +638,7 @@ function checkboard(id, inround = false) {
         combo += c; score += s; points += p;
     }
 
-    if (getDiff() > 3) {
+    if (effDiff() > 3) {
         let positions = [];
         for (let y = 0; y < SIZE; y++) {
             for (let x = 0; x < SIZE; x++) {
@@ -1027,9 +1040,11 @@ function render() {
         `<div>COMBO倍率 +${fmt(state.mult[0])}</div><div>MUTI倍率 +${fmt(state.mult[1])}</div><div>基础分倍率 ×${fmt(state.mult[2])}</div>`;
 
     const diff = getDiff();
+    const ed = effDiff();
+    const skipP = skipMergeChance();
     let d = `<div>难度系数 ${fmt(diff)}</div>`;
-    if (diff > 1) d += '<div>每回合随机在场上生成点数1~5</div>';
-    if (diff > 2) d += '<div>概率跳过合成判定</div>';
+    if (ed > 1) d += '<div>每回合随机在场上生成点数1~5</div>';
+    if (skipP > 0) d += '<div>跳过合成判定概率 ' + Math.round(skipP * 100) + '%</div>';
     document.getElementById('diffbox').innerHTML = d;
 
     const next = state.end ? '' : `（${10 - state.round % 10} 回合后刷新）`;
@@ -1164,5 +1179,5 @@ if (typeof document !== 'undefined') {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { state, start, cellClick, buy, checkboard, getDiff, getWeight, getRandomNum, hasUpgrade, UPGRADES, getEffect, upgradeCost, upgradeLevel, effectValue, descFor, romanNum, getWeightParts, safeWordP };
+    module.exports = { state, start, cellClick, buy, checkboard, getDiff, effDiff, skipMergeChance, getWeight, getRandomNum, hasUpgrade, UPGRADES, getEffect, upgradeCost, upgradeLevel, effectValue, descFor, romanNum, getWeightParts, safeWordP };
 }
