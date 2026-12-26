@@ -13,7 +13,7 @@ const UPGRADES = {
     14: { title: '小数字', desc: '每次合成1、2、3时，获得0.05×点数分能量', cost: 14 },
     15: { title: 'COMBO!!!', desc: '保持在2combo以上的每回合提升0.05的combo倍率', cost: 10 },
     16: { title: 'MULT!!!', desc: '合成时，每块提升0.005的mult倍率；一回合合成5块及以上时，这一回合的提升×1.5', cost: 11 },
-    21: { title: '胖宝宝可爱喵', maxLevel: 3, costs: [16, 51, 93], desc: ['增加4、5、6点的生成概率', '增加4、5、6点的生成概率，并降低1、2、3的生成概率（削弱量=增幅×1/3）', '增加4、5、6点的生成概率，并降低1、2、3的生成概率（削弱量=增幅×1/2）'], effectDisplay: () => `权重+${fmt(effectValue(21))}` },
+    21: { title: '胖宝宝可爱喵', maxLevel: 3, costs: [16, 51, 93], desc: ['增加4、5、6点的生成概率', '4、5、6 权重 ×1.25，并降低 1、2、3 的生成概率（削弱量=增幅×1/3）', '4、5、6 权重 ×1.33，并降低 1、2、3 的生成概率（削弱量=增幅×1/2）'], effectDisplay: () => `权重+${fmt(effectValue(21))}` },
     22: { title: '分数压缩', desc: '你的分数获取被平方根，这有助于降低游戏难度系数并帮你完成一些东西，hehehe', cost: 0 },
     23: { title: '厚积薄发', desc: '你需要拥有分数压缩才能购买这个，你的分数获取基于log2(分数)²提升', cost: () => (hasUpgrade(22) ? 37 : Infinity), effectDisplay: () => `×${fmt(effectValue(23))}` },
     24: { title: '为坠落的点数命名', desc: '每回合点数会下落一格', cost: 24 },
@@ -222,7 +222,12 @@ function getWeight(points) {
     for (let k = 0; k < a41.length; k++) weight[a41[k]] -= e41;
     if (hasUpgrade(21)) {
         const e21 = effectValue(21);
-        for (let k = 3; k < 6; k++) weight[k] += e21;     // 4、5、6：按原值增幅（各等级相同）
+        const l21 = upgradeLevel(21);
+        for (let k = 3; k < 6; k++) weight[k] += e21;     // 4、5、6：Ⅰ 级按原值增幅
+        if (l21 >= 2) {
+            const f21 = l21 >= 3 ? 1.33 : 1.25;            // 升级后：4、5、6 权重 ×1.25（II）/ ×1.33（III）
+            for (let k = 3; k < 6; k++) weight[k] *= f21;
+        }
         const cut = e21 * anti21Factor();                  // 1、2、3：按削弱权重减幅（II 1/3，III 1/2）
         if (cut) for (let k = 0; k < 3; k++) weight[k] -= cut;
     }
@@ -240,8 +245,15 @@ function getWeightParts(points) {
     let extra = 0;
     if (antiIdx().indexOf(idx) >= 0) extra -= effectValue(41);
     if (hasUpgrade(21)) {
-        if (idx > 2) extra += effectValue(21);
-        else extra -= effectValue(21) * anti21Factor();
+        if (idx > 2) {
+            const e21 = effectValue(21);
+            const l21 = upgradeLevel(21);
+            let w = base + e21;
+            if (l21 >= 2) w *= (l21 >= 3 ? 1.33 : 1.25);
+            extra += w - base;
+        } else {
+            extra -= effectValue(21) * anti21Factor();
+        }
     }
     return { base: base, extra: extra };
 }
