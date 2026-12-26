@@ -1,6 +1,13 @@
 'use strict';
 
 (function () {
+    window.addEventListener('error', function (ev) {
+        try {
+            var el = document.getElementById('dmsg') || document.getElementById('amsg');
+            if (el) el.textContent = 'JS 错误: ' + (ev.message || ev.error || ev);
+        } catch (e) { }
+    });
+
     function $(id) { return document.getElementById(id); }
 
     function esc(s) {
@@ -37,7 +44,7 @@
         $('adminbox').hidden = false;
         $('alogout').hidden = false;
         $('astate').textContent = '管理员';
-        render(d);
+        try { render(d); } catch (e) { $('dmsg').textContent = '渲染出错: ' + (e && e.message || e); }
     }
 
     function render(d) {
