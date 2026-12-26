@@ -1033,26 +1033,27 @@ function render() {
         const maxLv = u.maxLevel || 1;
         const infinite = maxLv === Infinity;
         const maxed = !infinite && lvl >= maxLv;
+        const inOffer = offerNow.indexOf(id) >= 0;   // 必须出现在本次升级列表里才能买（已买的只是强制显示）
         const cost = upgradeCost(id);
-        const canBuy = !maxed && state.points >= cost;
+        const canBuy = inOffer && !maxed && state.points >= cost;
         const div = document.createElement('div');
         let cls = 'upg';
-        if (lvl > 0) cls += maxed ? ' owned' : ' upgradable';
+        if (lvl > 0) cls += (maxed || !inOffer) ? ' owned' : ' upgradable';
         if (canBuy) cls += ' can';
         div.className = cls;
 
         let name = u.title;
-        if (!infinite && maxLv > 1 && lvl > 0) name += ' ' + romanNum(maxed ? maxLv : lvl + 1);
+        if (!infinite && maxLv > 1 && lvl > 0) name += ' ' + romanNum((inOffer && !maxed) ? lvl + 1 : Math.min(lvl, maxLv));
 
         let right = '';
-        if (lvl === 0 || !maxed) right = '<span class="upgprice energy">' + fmtWhole(cost) + ' 能量</span>';
+        if (inOffer && (lvl === 0 || !maxed)) right = '<span class="upgprice energy">' + fmtWhole(cost) + ' 能量</span>';
         else if (u.effectDisplay) right = '<span class="upgprice stat">' + u.effectDisplay() + '</span>';
 
         let html = '<div class="upghead"><h3>' + name + '</h3>' + right + '</div>';
 
         if (lvl === 0) {
             html += '<div class="upgsub">效果</div><div class="upgdesc">' + descFor(id, 1) + '</div>';
-        } else if (maxed || infinite) {
+        } else if (maxed || infinite || !inOffer) {
             html += '<div class="upgsub">效果</div><div class="upgdesc">' + descFor(id, lvl) + '</div>';
         } else {
             html += '<div class="upgsub">当前效果</div><div class="upgdesc">' + descFor(id, lvl) + '</div>' +
