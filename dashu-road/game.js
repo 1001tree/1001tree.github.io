@@ -37,7 +37,7 @@ const UPGRADES = {
     54: { title: '集中精力', desc: '合成获得的点数降低50%，但每次合成加成6点的1基础分和0.01基础分倍率', cost: 21 },
     55: { title: '资产清算', desc: '将分数清零', cost: 4, onPurchase() { state.score = 0; } },
     56: { title: '第二次机会', desc: '第一次死局时，清除盘面上所有数字', cost: 137 },
-    61: { title: '余温', desc: '没有合成发生的回合，COMBO 只降到 1/3，不清零', cost: 20 },
+    61: { title: '余温', desc: '没有合成发生的回合，COMBO 降到 1/3；降到 0.1 以下则清零', cost: 20 },
     62: { title: '聚能环', desc: '没有合成发生的回合，额外获得 0.2 能量', cost: 18 },
     63: { title: '四连击', desc: '4 个及以上相连的合成，该次得分 ×1.25', cost: 30 },
     64: { title: '炸弹改造', desc: '炸弹的出现概率从 8% 提升到 12%（需要先有「炸弹」）', cost: () => (hasUpgrade(32) ? 25 : Infinity) },
@@ -569,8 +569,12 @@ function checkboard(id, inround = false) {
     if (hasUpgrade(54)) score = score / 2;
     if (hasUpgrade(36)) combo *= 1.5;
 
-    if (combo == 0) state.combo = hasUpgrade(61) ? state.combo / 3 : 0;
-    else state.combo = state.combo + combo;
+    if (combo == 0) {
+        state.combo = hasUpgrade(61) ? state.combo / 3 : 0;
+        if (hasUpgrade(61) && state.combo < 0.1 - 1e-9) state.combo = 0;   // 余温：衰减后不足 0.1 则清零（容差防浮点误差）
+    } else {
+        state.combo = state.combo + combo;
+    }
     state.getscore = score;
     state.score = Math.max(0, state.score + score);
     state.points = state.points + points * (hasUpgrade(66) ? 1.25 : 1);
