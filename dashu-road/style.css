@@ -436,7 +436,7 @@ html[data-anim="none"] .cell { transition: none; }
 .settings-dialog .setlabel { color: var(--dim); font-size: 13px; min-width: 34px; }
 .settings-dialog label.opt { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
 .settings-dialog input { accent-color: var(--gold); }
-.settings-dialog .sethint { color: var(--dim); font-size: 12px; line-height: 1.6; margin: 2px 0 6px; }
+.settings-dialog .sethint { color: var(--dim); font-size: 12px; line-height: 1.6; margin: 2px 0 6px; flex-basis: 100%; }
 .settings-dialog .dlgbtns { margin-top: 14px; }
 
 /* ---------- 手牌预览（接下来两个） ---------- */

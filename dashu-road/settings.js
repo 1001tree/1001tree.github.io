@@ -74,6 +74,7 @@
               '</div>' +
               '<div class="setrow">' +
                 '<label class="opt"><input type="checkbox" id="casualopt"> 休闲模式</label>' +
+                '<div class="sethint">难度上限 1 · 能量获取 ×2（只翻倍获取，消耗不翻倍）· 盘面 7×7 · 不能上传成绩</div>' +
               '</div>' +
               '<div class="dlgbtns"><button type="button" id="settingsclose" class="btn">关闭</button></div>' +
             '</div>';

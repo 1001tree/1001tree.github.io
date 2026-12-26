@@ -74,6 +74,7 @@ let state = blankState();
 
 let animQueue = [];
 let animLock = false;
+let turnEnergySpent = 0;
 let turnBlockCount = 0;
 let turnTileCount = 0;
 let turnMult16 = 0;
@@ -362,6 +363,7 @@ function cellClick(x, y) {
 
     animQueue = [];
     const points0 = state.points;
+    turnEnergySpent = 0;
     try {
         const hand = state.hand;
         state.board[y][x] = hand === 7 ? 0 : hand;
@@ -376,7 +378,7 @@ function cellClick(x, y) {
         Math.random = origRandom;
     }
 
-    if (state.casual) state.points = points0 + (state.points - points0) * 2;   // 休闲模式：能量获取 2x
+    if (state.casual) state.points = points0 + (state.points - points0) * 2 + turnEnergySpent;   // 休闲模式：仅能量获取 2x，消耗不翻倍（把消耗再加回来）
 
     recordStep();
     save();
@@ -655,6 +657,7 @@ function checkboard(id, inround = false) {
         let eng = state.points * 0.01;
         if (state.points > 300 && eng > 3) eng = 3;
         state.points = state.points - eng;
+        turnEnergySpent += eng;
         for (let i = 0; i < 6; i++) state.bmult[i] += eng / (i + 1) / 6;
 
         let { c, s, p } = checkboard(101, true);
