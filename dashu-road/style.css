@@ -451,3 +451,7 @@ html[data-anim="none"] .cell { transition: none; }
 
 .giveupbtn { margin-left: auto; }
 
+
+/* ---------- 坠落动画（为坠落的点数命名） ---------- */
+.fallghost { position: fixed; z-index: 30; border-style: solid; border-width: 5px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: bold; line-height: 1; color: #eee; -webkit-text-stroke: 1px #000; pointer-events: none; box-sizing: border-box; transition: transform .24s ease-in; }
+@media (prefers-reduced-motion: reduce) { .fallghost { display: none; } }

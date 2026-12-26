@@ -436,6 +436,7 @@ function checkboard(id, inround = false) {
     if (inround) return { c: combo, s: score, p: points };
 
     if (hasUpgrade(24)) {
+        const fallBefore = board.map(function (r) { return r.slice(); });
         let { x, y } = idtoxy(id);
         for (let row = 5; row >= 0; row--) {
             for (let col = 0; col < 6; col++) {
@@ -448,6 +449,9 @@ function checkboard(id, inround = false) {
                 }
             }
         }
+        let anyFall = false;
+        for (let fy = 0; fy < 6 && !anyFall; fy++) for (let fx = 0; fx < 6; fx++) if (fallBefore[fy][fx] !== board[fy][fx]) { anyFall = true; break; }
+        if (anyFall) animQueue.push({ type: 'fall', before: fallBefore, after: board.map(function (r) { return r.slice(); }) });
 
         let { c, s, p } = checkboard(101, true);
         combo += c; score += s; points += p;
@@ -745,6 +749,34 @@ function popFlat(a, b) {
     }
 }
 
+function slideFall(ev, after) {
+    for (let y = 0; y < SIZE - 1; y++) {
+        for (let x = 0; x < SIZE; x++) {
+            const v = ev.before[y][x];
+            if (!v) continue;
+            if (after[y][x] === 0 && after[y + 1][x] === v) {
+                const el = cellEls[y * SIZE + x];
+                const r = el.getBoundingClientRect();
+                const r2 = cellEls[(y + 1) * SIZE + x].getBoundingClientRect();
+                const g = document.createElement('div');
+                g.className = 'fallghost';
+                g.textContent = v === 7 ? '💣' : (v >= 1 && v <= 6 ? v : '');
+                const col = getColor(v);
+                g.style.left = r.left + 'px';
+                g.style.top = r.top + 'px';
+                g.style.width = r.width + 'px';
+                g.style.height = r.height + 'px';
+                g.style.backgroundColor = col.backgroundColor;
+                g.style.borderColor = col.borderColor;
+                document.body.appendChild(g);
+                el.textContent = '';
+                void g.offsetWidth;
+                g.style.transform = 'translateY(' + (r2.top - r.top) + 'px)';
+                setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 300);
+            }
+        }
+    }
+}
 function playMergeAnimation(q) {
     animLock = true;
     const finalBoard = state.board.map(function (r) { return r.slice(); });
@@ -763,6 +795,19 @@ function playMergeAnimation(q) {
         // 完整动画的每一步也带「简洁」的 pop：落子那一下
         if (i === 0 && lastShownBoard) popFlat(lastShownBoard, beforeFlat);
         const after = (i + 1 < q.length) ? q[i + 1].before : finalBoard;
+
+        if (ev.type === 'fall') {
+            // 「为坠落的点数命名」：下落动画
+            slideFall(ev, after);
+            setTimeout(function () {
+                paintBoard(after);
+                popFlat(beforeFlat, after.flat());
+                i++;
+                setTimeout(step, 60);
+            }, 260);
+            return;
+        }
+
         spawnGhosts(ev);
         setTimeout(function () {
             paintBoard(after);
