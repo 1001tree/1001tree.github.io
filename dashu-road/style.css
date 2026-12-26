@@ -258,7 +258,7 @@ table#leaderboard tr:nth-child(3) td:first-child { color: var(--bronze); font-we
   transition: filter .1s, transform .06s;
 }
 .cell:not(.dead):hover { filter: brightness(1.25); transform: scale(1.05); }
-.cell.dead { cursor: default; opacity: .8; }
+.cell.dead { cursor: default; }
 
 .side { flex: 1; min-width: 280px; }
 
