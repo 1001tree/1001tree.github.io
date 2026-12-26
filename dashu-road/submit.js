@@ -82,6 +82,10 @@
 
     window.addEventListener('dashu:gameover', function (e) {
         var d = e.detail || { score: 0, round: 0 };
+        if (d.casual) {
+            msg('休闲模式：本局不计分，不能上传成绩。');
+            return;
+        }
         if (d.undoUsed) {
             msg('本局撤回过 —— 不计分，不会上传成绩。');
             return;

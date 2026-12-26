@@ -24,6 +24,7 @@
 
     function buildBoard() {
         var board = $('board');
+        board.style.setProperty('--cols', SIZE);
         for (var y = 0; y < SIZE; y++) for (var x = 0; x < SIZE; x++) {
             var c = document.createElement('div');
             c.className = 'cell replaycell';
@@ -96,6 +97,10 @@
 
     function init() {
         readRecord();
+        if (rec && rec.states && rec.states[0] && rec.states[0].b) {
+            var bn = Math.round(Math.sqrt(rec.states[0].b.length));
+            if (bn === 6 || bn === 7) SIZE = bn;
+        }
         buildBoard();
         if (!rec) {
             $('rmsg').textContent = '没有找到这条记录（可能已被清空）。';

@@ -246,7 +246,7 @@ table#leaderboard tr:nth-child(3) td:first-child { color: var(--bronze); font-we
 
 .play { display: flex; gap: 30px; flex-wrap: wrap; align-items: flex-start; margin-top: 6px; }
 
-.board { display: grid; grid-template-columns: repeat(6, 72px); gap: 8px; }
+.board { display: grid; grid-template-columns: repeat(var(--cols, 6), 72px); gap: 8px; }
 .cell {
   width: 72px; height: 72px; border-radius: 50%;
   border: 5px solid var(--line);
@@ -353,7 +353,7 @@ table#leaderboard tr:nth-child(3) td:first-child { color: var(--bronze); font-we
 
 @media (max-width: 720px) {
   .hero h1 { font-size: 38px; letter-spacing: 6px; }
-  .board { grid-template-columns: repeat(6, 54px); gap: 6px; }
+  .board { grid-template-columns: repeat(var(--cols, 6), 54px); gap: 6px; }
   .cell { width: 54px; height: 54px; font-size: 24px; border-width: 4px; }
   .bar { padding: 8px 12px; gap: 8px; }
   .authform input { width: 104px; }
@@ -455,3 +455,6 @@ html[data-anim="none"] .cell { transition: none; }
 /* ---------- 坠落动画（为坠落的点数命名） ---------- */
 .fallghost { position: fixed; z-index: 30; border-style: solid; border-width: 5px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: bold; line-height: 1; color: #eee; -webkit-text-stroke: 1px #000; pointer-events: none; box-sizing: border-box; transition: transform .24s ease-in; }
 @media (prefers-reduced-motion: reduce) { .fallghost { display: none; } }
+
+/* ---------- 休闲模式 ---------- */
+.practicetag.casualtag { border-color: var(--green); color: var(--green); }

@@ -3,14 +3,14 @@
 // 大数之路 · 设置（动画 / 练习模式）—— 右上角按钮 + 模态框，存 localStorage
 (function () {
     var KEY = 'dashu-settings-v1';
-    var DEFAULTS = { anim: 'full', practice: false, formula: false };
+    var DEFAULTS = { anim: 'full', practice: false, formula: false, casual: false };
 
     function read() {
         try {
             var o = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
             var anim = (o.anim === 'full' || o.anim === 'simple' || o.anim === 'none') ? o.anim : DEFAULTS.anim;
-            return { anim: anim, practice: !!o.practice, formula: !!o.formula };
-        } catch (e) { return { anim: DEFAULTS.anim, practice: DEFAULTS.practice, formula: DEFAULTS.formula }; }
+            return { anim: anim, practice: !!o.practice, formula: !!o.formula, casual: !!o.casual };
+        } catch (e) { return { anim: DEFAULTS.anim, practice: DEFAULTS.practice, formula: DEFAULTS.formula, casual: DEFAULTS.casual }; }
     }
 
     function write(s) {
@@ -31,6 +31,7 @@
             if (patch && typeof patch.anim === 'string') cur.anim = patch.anim;
             if (patch && typeof patch.practice === 'boolean') cur.practice = patch.practice;
             if (patch && typeof patch.formula === 'boolean') cur.formula = patch.formula;
+            if (patch && typeof patch.casual === 'boolean') cur.casual = patch.casual;
             write(cur);
             apply(cur);
             try { window.dispatchEvent(new CustomEvent('dashu:settingschange', { detail: cur })); } catch (e) { }
@@ -71,6 +72,9 @@
               '<div class="setrow">' +
                 '<label class="opt"><input type="checkbox" id="formulaopt"> 详细公式</label>' +
               '</div>' +
+              '<div class="setrow">' +
+                '<label class="opt"><input type="checkbox" id="casualopt"> 休闲模式</label>' +
+              '</div>' +
               '<div class="dlgbtns"><button type="button" id="settingsclose" class="btn">关闭</button></div>' +
             '</div>';
         document.body.appendChild(modal);
@@ -78,12 +82,21 @@
         var radios = modal.querySelectorAll('input[name="animopt"]');
         var cb = modal.querySelector('#practiceopt');
         var fcb = modal.querySelector('#formulaopt');
+        var ccb = modal.querySelector('#casualopt');
+
+        function inGame() {
+            try {
+                var st = JSON.parse(localStorage.getItem('dashu-road-v1') || 'null');
+                return !!(st && st.end === false);
+            } catch (e) { return false; }
+        }
 
         function sync() {
             var s = read();
             for (var i = 0; i < radios.length; i++) radios[i].checked = (radios[i].value === s.anim);
             if (cb) cb.checked = !!s.practice;
             if (fcb) fcb.checked = !!s.formula;
+            if (ccb) { ccb.checked = !!s.casual; ccb.disabled = inGame(); }   // 游戏进行中不可开关
         }
 
         for (var i = 0; i < radios.length; i++) {
@@ -91,6 +104,7 @@
         }
         if (cb) cb.addEventListener('change', function () { window.DashuSettings.set({ practice: cb.checked }); });
         if (fcb) fcb.addEventListener('change', function () { window.DashuSettings.set({ formula: fcb.checked }); });
+        if (ccb) ccb.addEventListener('change', function () { window.DashuSettings.set({ casual: ccb.checked }); });
 
         modal.querySelector('#settingsclose').addEventListener('click', function () { modal.hidden = true; });
         modal.addEventListener('click', function (e) { if (e.target === modal) modal.hidden = true; });

@@ -3,7 +3,7 @@
 // 大数之路（1001tree 世界 205）独立版
 // 原逻辑见 js/world/205.js —— 这里把底层引擎剥离，只留玩法本身。
 
-const SIZE = 6;
+let SIZE = 6;
 const SAVE_KEY = 'dashu-road-v1';
 
 const UPGRADES = {
@@ -63,6 +63,7 @@ function blankState() {
         offer: [],
         worldUsed: false,
         undoUsed: false,
+        casual: false,
     };
 }
 
@@ -78,8 +79,8 @@ let practiceRedo = [];
 function getSettings() {
     try {
         var o = JSON.parse(localStorage.getItem('dashu-settings-v1') || '{}') || {};
-        return { anim: o.anim || 'full', practice: !!o.practice, formula: !!o.formula };
-    } catch (e) { return { anim: 'full', practice: false, formula: false }; }
+        return { anim: o.anim || 'full', practice: !!o.practice, formula: !!o.formula, casual: !!o.casual };
+    } catch (e) { return { anim: 'full', practice: false, formula: false, casual: false }; }
 }
 
 function animMode() {
@@ -141,6 +142,7 @@ function getDiff() {
     let round = state.round;
     let diff = 33 * (1 / (1 + Math.pow(2, -(score - 5000) / 1000)) - 1 / 33) / 32 + Math.pow(round, 0.9) / 400 + (Math.log2(score + 1024) - 10) / 5;
     if (hasUpgrade(33)) diff *= 0.75;
+    if (state.casual) diff = Math.min(diff, 1);   // 休闲模式：难度上限 1
     return diff;
 }
 
@@ -210,6 +212,8 @@ function switchUpgrade() {
 /* ---------------- 核心：落子 + 合成 ---------------- */
 
 function start() {
+    state.casual = !!getSettings().casual;
+    SIZE = state.casual ? 7 : 6;
     state.board = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
     state.score = 0;
     state.getscore = 0;
@@ -262,6 +266,7 @@ function cellClick(x, y) {
     }
 
     animQueue = [];
+    const points0 = state.points;
     try {
         const hand = state.hand;
         state.board[y][x] = hand === 7 ? 0 : hand;
@@ -275,6 +280,8 @@ function cellClick(x, y) {
     } finally {
         Math.random = origRandom;
     }
+
+    if (state.casual) state.points = points0 + (state.points - points0) * 2;   // 休闲模式：能量获取 2x
 
     recordStep();
     save();
@@ -302,7 +309,7 @@ function giveUp() {
     recordStep();
     save();
     render();
-    window.dispatchEvent(new CustomEvent('dashu:gameover', { detail: { score: state.score, round: state.round, undoUsed: !!state.undoUsed } }));
+    window.dispatchEvent(new CustomEvent('dashu:gameover', { detail: { score: state.score, round: state.round, undoUsed: !!state.undoUsed, casual: !!state.casual } }));
 }
 function undoMove() {
     const st = getSettings();
@@ -439,10 +446,10 @@ function checkboard(id, inround = false) {
     if (hasUpgrade(24)) {
         const fallBefore = board.map(function (r) { return r.slice(); });
         let { x, y } = idtoxy(id);
-        for (let row = 5; row >= 0; row--) {
-            for (let col = 0; col < 6; col++) {
+        for (let row = SIZE - 1; row >= 0; row--) {
+            for (let col = 0; col < SIZE; col++) {
                 if (col == x && row == y) continue;
-                if (state.board[row][col] !== 0 && row < 5) {
+                if (state.board[row][col] !== 0 && row < SIZE - 1) {
                     if (state.board[row + 1][col] == 0) {
                         state.board[row + 1][col] = state.board[row][col];
                         state.board[row][col] = 0;
@@ -451,7 +458,7 @@ function checkboard(id, inround = false) {
             }
         }
         let anyFall = false;
-        for (let fy = 0; fy < 6 && !anyFall; fy++) for (let fx = 0; fx < 6; fx++) if (fallBefore[fy][fx] !== board[fy][fx]) { anyFall = true; break; }
+        for (let fy = 0; fy < SIZE && !anyFall; fy++) for (let fx = 0; fx < SIZE; fx++) if (fallBefore[fy][fx] !== board[fy][fx]) { anyFall = true; break; }
         if (anyFall) animQueue.push({ type: 'fall', before: fallBefore, after: board.map(function (r) { return r.slice(); }) });
 
         let { c, s, p } = checkboard(101, true);
@@ -462,8 +469,8 @@ function checkboard(id, inround = false) {
         let { x, y } = idtoxy(id);
 
         let positions = [];
-        for (let row = 0; row < 6; row++) {
-            for (let col = 0; col < 6; col++) {
+        for (let row = 0; row < SIZE; row++) {
+            for (let col = 0; col < SIZE; col++) {
                 if (col == x && row == y) continue;
                 let value = state.board[row][col];
                 if (value >= 1 && value <= 5) positions.push({ col: col, row: row, value: value });
@@ -485,8 +492,8 @@ function checkboard(id, inround = false) {
             let { x, y } = idtoxy(id);
 
             let positions = [];
-            for (let row = 0; row < 6; row++) {
-                for (let col = 0; col < 6; col++) {
+            for (let row = 0; row < SIZE; row++) {
+                for (let col = 0; col < SIZE; col++) {
                     if (col == x && row == y) continue;
                     let value = state.board[row][col];
                     if (value == 1 || value == 2) positions.push({ col: col, row: row });
@@ -505,8 +512,8 @@ function checkboard(id, inround = false) {
 
     if (getDiff() > 1) {
         let positions = [];
-        for (let y = 0; y < 6; y++) {
-            for (let x = 0; x < 6; x++) {
+        for (let y = 0; y < SIZE; y++) {
+            for (let x = 0; x < SIZE; x++) {
                 if (state.board[y][x] == 0) positions.push({ x: x, y: y });
             }
         }
@@ -523,8 +530,8 @@ function checkboard(id, inround = false) {
 
     if (getDiff() > 2 && !hasUpgrade(53)) {
         let positions = [];
-        for (let y = 0; y < 6; y++) {
-            for (let x = 0; x < 6; x++) {
+        for (let y = 0; y < SIZE; y++) {
+            for (let x = 0; x < SIZE; x++) {
                 if (state.board[y][x] == 0) positions.push({ x: x, y: y });
             }
         }
@@ -540,8 +547,8 @@ function checkboard(id, inround = false) {
 
     if (getDiff() > 3) {
         let positions = [];
-        for (let y = 0; y < 6; y++) {
-            for (let x = 0; x < 6; x++) {
+        for (let y = 0; y < SIZE; y++) {
+            for (let x = 0; x < SIZE; x++) {
                 if (state.board[y][x] == 0) positions.push({ x: x, y: y });
             }
         }
@@ -610,7 +617,7 @@ function checkboard(id, inround = false) {
             window.dispatchEvent(new CustomEvent('dashu:worldcleared'));
         } else {
             state.end = true;
-            window.dispatchEvent(new CustomEvent('dashu:gameover', { detail: { score: state.score, round: state.round, undoUsed: !!state.undoUsed } }));
+            window.dispatchEvent(new CustomEvent('dashu:gameover', { detail: { score: state.score, round: state.round, undoUsed: !!state.undoUsed, casual: !!state.casual } }));
         }
     }
 }
@@ -984,10 +991,17 @@ function render() {
     if (ptag) ptag.hidden = !getSettings().practice;
     const nsEl = document.getElementById('noscores');
     if (nsEl) nsEl.hidden = !state.undoUsed;
+    const ctagEl = document.getElementById('casualtag');
+    if (ctagEl) ctagEl.hidden = !state.casual;
 }
 
 function init() {
+    load();
+    // 这局棋盘尺寸：续玩按存档的 casual，新局按当前设置
+    SIZE = state.end ? (getSettings().casual ? 7 : 6) : (state.casual ? 7 : 6);
+
     const board = document.getElementById('board');
+    board.style.setProperty('--cols', SIZE);
     for (let y = 0; y < SIZE; y++) {
         for (let x = 0; x < SIZE; x++) {
             const b = document.createElement('button');
@@ -1007,7 +1021,6 @@ function init() {
     });
 
     bound = true;
-    load();
     if (state.end) {
         start();
     } else {
