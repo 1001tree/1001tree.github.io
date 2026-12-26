@@ -27,8 +27,8 @@ const UPGRADES = {
     36: { title: '连击保持器', maxLevel: 3, costs: [27, 81, 169], desc: ['连击起点变为0.25combo，且连击+35%', '连击起点变为0.5combo，且连击+50%', '连击起点变为1combo，且连击+65%；同回合第2次起每次合成再+35%'] },
     41: { title: '反物质', maxLevel: 3, costs: [31, 52, 124], desc: ['降低1的生成概率，但1、2、3点的得分反转', '降低1、2的生成概率，但1、2、3点的得分反转', '降低1、2、3的生成概率，但1、2点的得分反转'], effectDisplay: () => `权重-${fmt(effectValue(41))}` },
     42: { title: '幸运6点', desc: '购买时6点基础分+66', cost: 8, onPurchase() { state.basic[5] += 66; } },
-    43: { title: '清洁能源', desc: '每回合产生 0.1 + 0.00025×回合数 的能量', cost: 17 },
-    44: { title: '难度驱动', desc: '基于当前难度每回合获得基础倍率', cost: 33 },
+    43: { title: '清洁能源', desc: '每回合产生 0.1 + 0.00025×回合数 的能量', cost: 17, effectDisplay: () => `+${fmt(0.1 + 0.00025 * state.round, 4)} 能量` },
+    44: { title: '难度驱动', desc: '基于当前难度每回合获得基础倍率', cost: 33, effectDisplay: () => `倍率+${fmt(getDiff() / 50, 4)}` },
     45: { title: '1001', desc: '73;32;65;77;<br>32;71;65;89;', cost: 28 },
     46: { title: 'Elemental', desc: '合成时，增加基础分、combo分、muti分和基础分倍率，概率获得额外combo、额外基础分和额外能量', cost: 159 },
     51: { title: '利息', maxLevel: 3, costs: [19, 46, 173], desc: ['每回合分数×1.005', '每回合分数×1.01', '每回合分数×1.02'] },
@@ -38,10 +38,10 @@ const UPGRADES = {
     55: { title: '资产清算', desc: '将分数清零', cost: () => 4 + upgradeLevel(55) * upgradeLevel(55), maxLevel: Infinity, onPurchase() { state.score = 0; } },
     56: { title: '第二次机会', maxLevel: 2, costs: [137, 375], desc: ['第一次死局时，清除盘面上所有数字', '前两次死局时，清除盘面上所有数字'] },
     61: { title: '余温', desc: '没有合成发生的回合，COMBO 降到 1/3；降到 0.1 以下则清零', cost: 20 },
-    62: { title: '聚能环', desc: '没有合成发生的回合，额外获得 0.2 + 0.00035×回合数 的能量', cost: 18 },
+    62: { title: '聚能环', desc: '没有合成发生的回合，额外获得 0.2 + 0.00035×回合数 的能量', cost: 18, effectDisplay: () => `+${fmt(0.2 + 0.00035 * state.round, 4)} 能量` },
     63: { title: '连锁采集', desc: '4 个及以上相连的合成，该次得分 ×1.25；一回合多次合成时，第 2 次及以后的合成得分再 ×1.25', cost: 30 },
     64: { title: '炸弹改造', desc: '炸弹的出现概率从 8% 提升到 12%（需要先有「炸弹」）', cost: () => (hasUpgrade(32) ? 25 : Infinity) },
-    66: { title: '丰收', maxLevel: 2, costs: [26, 185], desc: ['合成获得的能量 ×1.25', '合成获得的能量 ×1.5，且「小数字」的效果 ×1.5'], effectDisplay: () => '×' + (upgradeLevel(66) >= 2 ? '1.5' : '1.25') },
+    66: { title: '丰收', maxLevel: 2, costs: [26, 185], desc: ['合成获得的能量 ×1.25', '合成获得的能量 ×1.5，且「小数字」的效果 ×1.5'] },
 };
 const UPGRADE_IDS = Object.keys(UPGRADES).map(Number);
 
