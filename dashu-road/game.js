@@ -13,7 +13,7 @@ const UPGRADES = {
     14: { title: '小数字', desc: '每次合成1、2、3时，获得0.05×点数分能量', cost: 14 },
     15: { title: 'COMBO!!!', desc: '保持在2combo以上的每回合提升0.05的combo倍率', cost: 10 },
     16: { title: 'MULT!!!', desc: '合成时，每块提升0.005的mult倍率；一回合合成5块及以上时，这一回合的提升×1.5', cost: 11 },
-    21: { title: '胖宝宝可爱喵', maxLevel: 3, costs: [16, 51, 93], desc: ['增加4、5、6点的生成概率', '增加4、5、6点的生成概率（效果×2/3）', '增加4、5、6点的生成概率（效果×1/2）'], effectDisplay: () => `权重+${fmt(effectValue(21))}` },
+    21: { title: '胖宝宝可爱喵', maxLevel: 3, costs: [16, 51, 93], desc: ['增加4、5、6点的生成概率', '增加4、5、6点的生成概率，并降低1、2、3的生成概率（削弱量=增幅×1/3）', '增加4、5、6点的生成概率，并降低1、2、3的生成概率（削弱量=增幅×1/2）'], effectDisplay: () => `权重+${fmt(effectValue(21))}` },
     22: { title: '分数压缩', desc: '你的分数获取被平方根，这有助于降低游戏难度系数并帮你完成一些东西，hehehe', cost: 0 },
     23: { title: '厚积薄发', desc: '你需要拥有分数压缩才能购买这个，你的分数获取基于log2(分数)²提升', cost: () => (hasUpgrade(22) ? 37 : Infinity), effectDisplay: () => `×${fmt(effectValue(23))}` },
     24: { title: '为坠落的点数命名', desc: '每回合点数会下落一格', cost: 24 },
@@ -176,11 +176,7 @@ function getDiff() {
 
 function effectValue(id) {
     switch (id) {
-        case 21: {
-            const l = upgradeLevel(21);
-            const f = l >= 3 ? 1 / 2 : (l === 2 ? 2 / 3 : 1);
-            return (Math.pow(5 * getDiff() + 1, 0.65) - 1) * f;
-        }
+        case 21: return Math.pow(5 * getDiff() + 1, 0.65) - 1;   // 原值：4、5、6 的增幅 / 1、2、3 的削弱基数
         case 23: return Math.pow(Math.log2(state.points + 2), 2);
         case 31: return upgradeLevel(31) >= 2 ? 12 : 8;
         case 32: return 19;
@@ -206,6 +202,11 @@ function antiIdx() {
     return [0];
 }
 
+function anti21Factor() {
+    const l = upgradeLevel(21);
+    return l >= 3 ? 1 / 2 : (l === 2 ? 1 / 3 : 0);
+}
+
 function getWeight(points) {
     let diff = getDiff();
     const a41 = antiIdx();
@@ -214,11 +215,17 @@ function getWeight(points) {
         Math.pow(5 * diff + 1, 1.6) - 0.6,
         Math.pow(5 * diff + 1, 1.4) - 0.3,
         Math.pow(5 * diff + 1, 1.25),
-        Math.pow(5 * diff + 1, 1) - 0.3 + getEffect(21, 0),
-        Math.pow(5 * diff + 1, 0.7) - 0.6 + getEffect(21, 0),
-        Math.pow(5 * diff + 1, 0.5) - 1 + getEffect(21, 0),
+        Math.pow(5 * diff + 1, 1) - 0.3,
+        Math.pow(5 * diff + 1, 0.7) - 0.6,
+        Math.pow(5 * diff + 1, 0.5) - 1,
     ];
     for (let k = 0; k < a41.length; k++) weight[a41[k]] -= e41;
+    if (hasUpgrade(21)) {
+        const e21 = effectValue(21);
+        for (let k = 3; k < 6; k++) weight[k] += e21;     // 4、5、6：按原值增幅（各等级相同）
+        const cut = e21 * anti21Factor();                  // 1、2、3：按削弱权重减幅（II 1/3，III 1/2）
+        if (cut) for (let k = 0; k < 3; k++) weight[k] -= cut;
+    }
     let total = weight.reduce((a, b) => a + b, 0);
     return weight[points - 1] / total;
 }
@@ -231,8 +238,11 @@ function getWeightParts(points) {
     const cuts = [0.6, 0.3, 0, 0.3, 0.6, 1];
     const base = Math.pow(5 * diff + 1, exps[idx]) - cuts[idx];
     let extra = 0;
-    if (antiIdx().indexOf(idx) >= 0) extra = -effectValue(41);
-    else if (idx > 2) extra = getEffect(21, 0);
+    if (antiIdx().indexOf(idx) >= 0) extra -= effectValue(41);
+    if (hasUpgrade(21)) {
+        if (idx > 2) extra += effectValue(21);
+        else extra -= effectValue(21) * anti21Factor();
+    }
     return { base: base, extra: extra };
 }
 function getColor(data) {
