@@ -10,7 +10,7 @@ const UPGRADES = {
     11: { title: '奇数专精', desc: '每次合成奇数时，其基础分+0.1/0.3/0.5每块', cost: 5 },
     12: { title: '偶数专精', desc: '每次合成偶数时，其基础分+0.2/0.4/0.6每块', cost: 6 },
     13: { title: '大数字', desc: '每次合成4、5、6时，提升0.02的基础分倍率', cost: 9 },
-    14: { title: '小数字', desc: '每次合成1、2、3时，获得0.05×基础分倍率×点数分能量', cost: 14 },
+    14: { title: '小数字', desc: '每次合成1、2、3时，获得0.05×点数分能量', cost: 14 },
     15: { title: 'COMBO!!!', desc: '保持在2combo以上的每回合提升0.05的combo倍率', cost: 10 },
     16: { title: 'MULT!!!', desc: '合成时，每块提升0.005的mult倍率', cost: 11 },
     21: { title: '胖宝宝可爱喵', desc: '增加4、5、6点的生成概率', cost: 16, effectDisplay: () => `权重+${fmt(effectValue(21))}` },
@@ -397,7 +397,7 @@ function checkboard(id, inround = false) {
             if ([1, 3, 5].includes(val) && hasUpgrade(11)) state.basic[val - 1] += val / 10;
             if ([2, 4, 6].includes(val) && hasUpgrade(12)) state.basic[val - 1] += val / 10;
             if ([4, 5, 6].includes(val) && hasUpgrade(13)) state.mult[2] += 0.02;
-            if ([1, 2, 3].includes(val) && hasUpgrade(14)) state.points = state.points + 0.05 * state.mult[2] * state.basic[val - 1] * state.bmult[val - 1];
+            if ([1, 2, 3].includes(val) && hasUpgrade(14)) state.points = state.points + 0.05 * state.basic[val - 1] * state.bmult[val - 1];
             if (hasUpgrade(16)) state.mult[1] += 0.005 * blc;
             if (hasUpgrade(46)) {
                 state.basic[val - 1] += val / 6;
