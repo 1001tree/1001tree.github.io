@@ -93,8 +93,12 @@
         openPrompt(d);
     });
 
-    window.addEventListener('dashu:worldcleared', function () {
-        msg('「第二次机会」触发：盘面已清空，继续！');
+    window.addEventListener('dashu:worldcleared', function (e) {
+        var d = (e && e.detail) || {};
+        var nm = d.name || (d.used >= 2 ? '第三次机会' : '第二次机会');
+        var t = '「' + nm + '」触发：盘面已清空，继续！';
+        if (d.total) t += '（已用 ' + d.used + '/' + d.total + ' 次' + (d.left > 0 ? '，还剩 ' + d.left + ' 次' : '，已用完') + '）';
+        msg(t);
     });
 
     window.addEventListener('load', async function () {

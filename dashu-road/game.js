@@ -5,6 +5,7 @@
 
 let SIZE = 6;
 const SAVE_KEY = 'dashu-road-v1';
+const TEMP_KEY = 'dashu-road-temp-v1';   // 临时存档（退出/刷新时自动保存）
 
 const UPGRADES = {
     11: { title: '奇数专精', desc: '每次合成奇数时，所有奇数的基础分+0.1/0.3/0.5', cost: 5 },
@@ -36,7 +37,7 @@ const UPGRADES = {
     53: { title: '安全词', maxLevel: 3, costs: [32, 128, 256], desc: ['生成概率 −45%，跳过概率 −22.5%', '生成概率 −55%，跳过概率 −27.5%', '生成概率 −66.7%，跳过概率 −33.3%'] },
     54: { title: '集中精力', desc: '合成获得的点数降低50%，但每次合成加成6点的1基础分和0.01基础分倍率', cost: 21 },
     55: { title: '资产清算', desc: '将分数清零', cost: () => 4 + upgradeLevel(55) * upgradeLevel(55), maxLevel: Infinity, onPurchase() { state.score = 0; } },
-    56: { title: '第二次机会', maxLevel: 2, costs: [137, 375], desc: ['第一次死局时，清除盘面上所有数字', '前两次死局时，清除盘面上所有数字'] },
+    56: { title: '第二次机会', levelTitles: ['第二次机会', '第三次机会'], maxLevel: 2, costs: [137, 375], desc: ['第一次死局时，清除盘面上所有数字', '第二次死局时，再次清除盘面上所有数字'] },
     61: { title: '余温', desc: '没有合成发生的回合，COMBO 降到 1/3；降到 0.1 以下则清零', cost: 20 },
     62: { title: '聚能环', desc: '没有合成发生的回合，额外获得 0.2 + 0.00035×回合数 的能量', cost: 18, effectDisplay: () => `+${fmt(0.2 + 0.00035 * state.round, 4)} 能量` },
     63: { title: '连锁采集', desc: '4 个及以上相连的合成，该次得分 ×1.25；一回合多次合成时，第 2 次及以后的合成得分再 ×1.25', cost: 30 },
@@ -709,7 +710,7 @@ function checkboard(id, inround = false) {
             // 第二次机会：前 N 次死局（N=等级）各能清盘续命一次
             state.worldUsed++;
             for (let sy = 0; sy < SIZE; sy++) for (let sx = 0; sx < SIZE; sx++) state.board[sy][sx] = 0;
-            window.dispatchEvent(new CustomEvent('dashu:worldcleared'));
+            window.dispatchEvent(new CustomEvent('dashu:worldcleared', { detail: { used: state.worldUsed, total: upgradeLevel(56), left: upgradeLevel(56) - state.worldUsed, name: state.worldUsed >= 2 ? '第三次机会' : '第二次机会' } }));
         } else {
             state.end = true;
             window.dispatchEvent(new CustomEvent('dashu:gameover', { detail: { score: state.score, round: state.round, undoUsed: !!state.undoUsed, casual: !!state.casual } }));
@@ -737,12 +738,17 @@ function buy(id) {
 /* ---------------- 存档 ---------------- */
 
 function save() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { }
+    try {
+        const txt = JSON.stringify(state);
+        try { localStorage.setItem(SAVE_KEY, txt); } catch (e) { }
+        try { localStorage.setItem(TEMP_KEY, txt); } catch (e) { }
+    } catch (e) { }
 }
 
 function load() {
     try {
-        const s = localStorage.getItem(SAVE_KEY);
+        let s = localStorage.getItem(SAVE_KEY);
+        if (!s) s = localStorage.getItem(TEMP_KEY);   // 正式存档不在 → 用临时存档接续
         if (!s) return false;
         const data = JSON.parse(s);
         state = Object.assign(blankState(), data);
@@ -1093,8 +1099,9 @@ function render() {
         if (canBuy) cls += ' can';
         div.className = cls;
 
-        let name = u.title;
-        if (!infinite && maxLv > 1 && lvl > 0) name += ' ' + romanNum((inOffer && !maxed) ? lvl + 1 : Math.min(lvl, maxLv));
+        const shownLv = Math.max(1, (inOffer && !maxed) ? lvl + 1 : Math.min(lvl, maxLv));
+        let name = u.levelTitles ? u.levelTitles[Math.min(shownLv, u.levelTitles.length) - 1] : u.title;
+        if (!u.levelTitles && !infinite && maxLv > 1 && lvl > 0) name += ' ' + romanNum(shownLv);
 
         let right = '';
         if (inOffer && (lvl === 0 || !maxed)) right = '<span class="upgprice energy">' + fmtWhole(cost) + ' 能量</span>';
@@ -1130,7 +1137,7 @@ function render() {
                 const u = UPGRADES[id];
                 const ml = u.maxLevel || 1;
                 const lv = upgradeLevel(id);
-                let s = u.title + (ml > 1 && ml !== Infinity ? ' ' + romanNum(lv) : '');
+                let s = u.levelTitles ? u.levelTitles[Math.min(lv, u.levelTitles.length) - 1] : (u.title + (ml > 1 && ml !== Infinity ? ' ' + romanNum(lv) : ''));
                 if (u.effectDisplay) { try { s += '　' + u.effectDisplay(); } catch (e) { } }
                 pills.push('<span class="ownedpill">' + s + '</span>');
             }
@@ -1173,6 +1180,11 @@ function init() {
         if (!getSettings().practice) { practiceHist = []; practiceRedo = []; }
         render();
     });
+
+    // 退出/刷新/切走页面：自动把当前进度写入临时存档
+    window.addEventListener('pagehide', function () { save(); });
+    window.addEventListener('beforeunload', function () { save(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) save(); });
 
     bound = true;
     if (state.end) {

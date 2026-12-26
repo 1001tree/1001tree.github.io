@@ -8,6 +8,7 @@
     var BG = { 1: '#ffe65d', 2: '#4d52e3', 3: '#861fde', 4: '#1fdbde', 5: '#ff2b75', 6: '#2bffa3', 7: '#444444' };
     var BD = { 1: '#cfba4b', 2: '#3e42b8', 3: '#6d19b4', 4: '#19b1b4', 5: '#cf235f', 6: '#23cf84', 7: '#222222' };
 
+    var LEVEL_TITLES = { '56': ['第二次机会', '第三次机会'] };
     var rec = null, idx = 0, playing = false, timer = null, cells = [];
 
     function color(v) {
@@ -60,7 +61,7 @@
         var ownedIds = st.u || [];
         var oc = {}, oo = [];
         ownedIds.forEach(function (id) { if (!oc[id]) oo.push(id); oc[id] = (oc[id] || 0) + 1; });
-        $('rowned').innerHTML = oo.length ? oo.map(function (id) { var n = oc[id]; return '<span class="ownedpill">' + (UPGRADE_TITLES[id] || ('#' + id)) + (n > 1 ? ' ' + ['I','II','III','IV','V'][n - 1] : '') + '</span>'; }).join('') : '<span class="ownednone">暂无</span>';
+        $('rowned').innerHTML = oo.length ? oo.map(function (id) { var n = oc[id]; var lt = LEVEL_TITLES[id]; var tx = lt ? lt[Math.min(n, lt.length) - 1] : (UPGRADE_TITLES[id] || ('#' + id)) + (n > 1 ? ' ' + ['I','II','III','IV','V'][n - 1] : ''); return '<span class="ownedpill">' + tx + '</span>'; }).join('') : '<span class="ownednone">暂无</span>';
         $('range').value = idx;
         $('prev').disabled = idx <= 0;
         $('next').disabled = idx >= rec.states.length - 1;
