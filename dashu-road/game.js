@@ -33,7 +33,7 @@ const UPGRADES = {
     46: { title: 'Elemental', desc: '合成时，增加基础分、combo分、muti分和基础分倍率，概率获得额外combo、额外基础分和额外能量', cost: 159 },
     51: { title: '利息', maxLevel: 3, costs: [19, 46, 173], desc: ['每回合分数×1.005', '每回合分数×1.01', '每回合分数×1.02'] },
     52: { title: '相濡以沫', desc: 'combo的一半加成mult，mult的一半加成combo', cost: 30 },
-    53: { title: '安全词', maxLevel: 3, costs: [32, 128, 256], desc: ['削弱难度惩罚（强度45%）', '削弱难度惩罚（强度55%）', '削弱难度惩罚（强度2/3）'] },
+    53: { title: '安全词', maxLevel: 3, costs: [32, 128, 256], desc: ['生成概率 −45%，跳过概率 −22.5%', '生成概率 −55%，跳过概率 −27.5%', '生成概率 −66.7%，跳过概率 −33.3%'] },
     54: { title: '集中精力', desc: '合成获得的点数降低50%，但每次合成加成6点的1基础分和0.01基础分倍率', cost: 21 },
     55: { title: '资产清算', desc: '将分数清零', cost: () => 4 + upgradeLevel(55) * upgradeLevel(55), maxLevel: Infinity, onPurchase() { state.score = 0; } },
     56: { title: '第二次机会', maxLevel: 2, costs: [137, 375], desc: ['第一次死局时，清除盘面上所有数字', '前两次死局时，清除盘面上所有数字'] },
@@ -164,16 +164,31 @@ function safeWordP() {
     return l ? [0.45, 0.55, 2 / 3][Math.min(l, 3) - 1] : 0;
 }
 
-function effDiff() {
-    // 难度惩罚用的有效难度（53「安全词」按 p 削弱；和 getDiff 的区别只在这里）
-    return getDiff() * (1 - safeWordP());
+// 难度 → 跳过合成的基础概率（折线，未计安全词）
+function skipMergeChanceBase(d) {
+    if (d <= 2) return 0;
+    if (d <= 3) return (d - 2) * 0.55;                 // 2→3：0 → 55%
+    if (d <= 4) return 0.55 + (d - 3) * 0.30;          // 3→4：55% → 85%
+    if (d <= 5) return 0.85 + (d - 4) * 0.15;          // 4→5：85% → 100%
+    if (d <= 6) return 1.00 + (d - 5) * 0.20;          // 5→6：100% → 120%
+    return 1.20;
 }
 
+// 安全词：跳过合成概率按 1/2 系数减少（− p/2 个百分点）
 function skipMergeChance() {
-    // 难度 2→3：跳过合成概率 0%→85% 线性增加；≥3 封顶 85%
-    const d = effDiff();
-    if (d <= 2) return 0;
-    return Math.min(1, d - 2) * 0.85;
+    return Math.max(0, Math.min(1.2, skipMergeChanceBase(getDiff()) - safeWordP() / 2));
+}
+
+// 每回合的 1~5 生成判定（已扣安全词 p）：每 1 难度一次 100% 判定 + 余数一次按比例判定
+function spawnChances() {
+    const d = getDiff();
+    const p = safeWordP();
+    const arr = [];
+    const whole = Math.floor(d);
+    for (let k = 0; k < whole; k++) arr.push(Math.max(0, 1 - p));
+    const frac = d - whole;
+    if (frac > 1e-9) arr.push(Math.max(0, frac - p));
+    return arr;
 }
 
 function getDiff() {
@@ -614,58 +629,27 @@ function checkboard(id, inround = false) {
         combo += c; score += s; points += p;
     }
 
-    if (effDiff() > 1) {
-        let positions = [];
-        for (let y = 0; y < SIZE; y++) {
-            for (let x = 0; x < SIZE; x++) {
-                if (state.board[y][x] == 0) positions.push({ x: x, y: y });
+    // —— 难度惩罚：每 1 难度 100% 生成 1 个 1~5；余数按比例再判 1 次；安全词让每次判定概率 −p ——
+    {
+        const chances = spawnChances();
+        for (let ci = 0; ci < chances.length; ci++) {
+            const prob = chances[ci];
+            if (prob > 0 && Math.random() < prob) {
+                let positions = [];
+                for (let y = 0; y < SIZE; y++) {
+                    for (let x = 0; x < SIZE; x++) {
+                        if (state.board[y][x] == 0) positions.push({ x: x, y: y });
+                    }
+                }
+                if (positions.length > 0) {
+                    let pos = positions[Math.floor(Math.random() * positions.length)];
+                    state.board[pos.y][pos.x] = Math.floor(Math.random() * 5) + 1;
+                }
             }
+            let { c, s, p } = checkboard(101, true);
+            combo += c; score += s; points += p;
         }
-
-        if (positions.length > 0 &&
-            (Math.random() < effDiff() - 1)) {
-            let pos = positions[Math.floor(Math.random() * positions.length)];
-            state.board[pos.y][pos.x] = Math.floor(Math.random() * 5) + 1;
-        }
-
-        let { c, s, p } = checkboard(101, true);
-        combo += c; score += s; points += p;
     }
-
-    if (effDiff() > 2) {
-        let positions = [];
-        for (let y = 0; y < SIZE; y++) {
-            for (let x = 0; x < SIZE; x++) {
-                if (state.board[y][x] == 0) positions.push({ x: x, y: y });
-            }
-        }
-
-        if (positions.length > 0) {
-            let pos = positions[Math.floor(Math.random() * positions.length)];
-            state.board[pos.y][pos.x] = Math.floor(Math.random() * 5) + 1;
-        }
-
-        let { c, s, p } = checkboard(101, true);
-        combo += c; score += s; points += p;
-    }
-
-    if (effDiff() > 3) {
-        let positions = [];
-        for (let y = 0; y < SIZE; y++) {
-            for (let x = 0; x < SIZE; x++) {
-                if (state.board[y][x] == 0) positions.push({ x: x, y: y });
-            }
-        }
-
-        if (positions.length > 0) {
-            let pos = positions[Math.floor(Math.random() * positions.length)];
-            state.board[pos.y][pos.x] = Math.floor(Math.random() * 5) + 1;
-        }
-
-        let { c, s, p } = checkboard(101, true);
-        combo += c; score += s; points += p;
-    }
-
     if (hasUpgrade(25)) {
         let eng = state.points * 0.01;
         if (state.points > 300 && eng > 3) eng = 3;
@@ -1069,11 +1053,12 @@ function render() {
         `<div>COMBO倍率 +${fmt(state.mult[0])}</div><div>MUTI倍率 +${fmt(state.mult[1])}</div><div>基础分倍率 ×${fmt(state.mult[2])}</div>`;
 
     const diff = getDiff();
-    const ed = effDiff();
     const skipP = skipMergeChance();
+    const chances = spawnChances();
     let d = `<div>难度系数 ${fmt(diff)}</div>`;
-    if (ed > 1) d += '<div>每回合随机在场上生成点数1~5</div>';
-    if (skipP > 0) d += '<div>跳过合成判定概率 ' + Math.round(skipP * 100) + '%</div>';
+    if (safeWordP() > 0) d += '<div>安全词：生成概率 −' + fmt(safeWordP() * 100, 1) + '%，跳过概率 −' + fmt(safeWordP() * 50, 1) + '%</div>';
+    if (chances.length) d += '<div>生成点数1~5：' + chances.map(function (x) { return Math.round(x * 100) + '%'; }).join(' / ') + '</div>';
+    if (skipP > 0) d += '<div>跳过合成判定概率 ' + (Math.round(skipP * 1000) / 10) + '%</div>';
     document.getElementById('diffbox').innerHTML = d;
 
     const next = state.end ? '' : `（${10 - state.round % 10} 回合后刷新）`;
@@ -1208,5 +1193,5 @@ if (typeof document !== 'undefined') {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { state, start, cellClick, buy, checkboard, getDiff, effDiff, skipMergeChance, getWeight, getRandomNum, hasUpgrade, UPGRADES, getEffect, upgradeCost, upgradeLevel, effectValue, descFor, romanNum, getWeightParts, safeWordP };
+    module.exports = { state, start, cellClick, buy, checkboard, getDiff, skipMergeChance, skipMergeChanceBase, spawnChances, getWeight, getRandomNum, hasUpgrade, UPGRADES, getEffect, upgradeCost, upgradeLevel, effectValue, descFor, romanNum, getWeightParts, safeWordP };
 }
