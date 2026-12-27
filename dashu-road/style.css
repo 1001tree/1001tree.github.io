@@ -489,3 +489,10 @@ html[data-theme="bloody"] { --uc-energy: #ffa3e6; --uc-value: #66c7ff; }
 .gainpop .gscore { color: var(--gold); font-size: 18px; }
 .gainpop .genergy { color: var(--green); font-size: 15px; }
 @keyframes gainfloat { 0% { opacity: 0; transform: translate(-50%, -30%); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -160%); } }
+
+/* ---------- 34 腐化：1/2/3 开关 ---------- */
+.rotmask { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.rotmask .rotlabel { font-size: 11px; color: var(--dim); letter-spacing: 1px; }
+.rotbtn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line2); background: transparent; color: var(--dim); font-size: 13px; font-weight: bold; cursor: pointer; padding: 0; line-height: 1; opacity: .5; }
+.rotbtn.on { opacity: 1; color: #1a1016; background: var(--gold); border-color: var(--gold); box-shadow: 0 0 8px rgba(var(--glowc), .55); }
+.rotbtn:hover { filter: brightness(1.15); }
