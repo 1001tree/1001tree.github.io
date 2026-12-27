@@ -34,6 +34,68 @@
         }
     }
 
+    // —— 回放中重算「数字权重 / 每块得分 / 难度」所需的小工具（与 game.js 的公式保持一致）——
+    function fmtR(x, d) {
+        if (d == null) d = 2;
+        if (!isFinite(x)) return '∞';
+        if (Math.abs(x) >= 1e9) return x.toExponential(2);
+        return (+x).toFixed(d).replace(/\.?0+$/, '') || '0';
+    }
+    function pctR(x) { return (x * 100).toFixed(2) + '%'; }
+    function lvlIn(st, id) { var n = 0, u = st.u || []; for (var i = 0; i < u.length; i++) if (u[i] === id) n++; return n; }
+    function safeWordPOf(st) { var l = lvlIn(st, 53); return l ? [0.45, 0.55, 2 / 3][Math.min(l, 3) - 1] : 0; }
+    function removed33Of(st) { var l = lvlIn(st, 33); return (l >= 2 ? 1 : 0) + (l >= 4 ? 1 : 0) + (l >= 5 ? 1 : 0); }
+    function diffOf(st) {
+        var score = st.s, round = st.r;
+        var diff = 33 * (1 / (1 + Math.pow(2, -(score - 5000) / 1000)) - 1 / 33) / 32 + Math.pow(round, 0.9) / 400 + (Math.log2(score + 1024) - 10) / 5;
+        var l33 = lvlIn(st, 33);
+        if (l33) diff *= (1 - [0.16, 0.20, 0.25, 0.33, 0.42][Math.min(l33, 5) - 1]);
+        var casual = (typeof st.k === 'number') ? !!st.k : (SIZE === 7);
+        if (casual) diff = Math.min(diff, 1);
+        return diff;
+    }
+    function skipBaseOf(d) {
+        if (d <= 2) return 0;
+        if (d <= 3) return (d - 2) * 0.55;
+        if (d <= 4) return 0.55 + (d - 3) * 0.30;
+        if (d <= 5) return 0.85 + (d - 4) * 0.15;
+        if (d <= 6) return 1.00 + (d - 5) * 0.20;
+        return 1.20;
+    }
+    function skipChanceOf(st, diff) {
+        return Math.max(0, Math.min(1.2, skipBaseOf(diff) - safeWordPOf(st) / 2));
+    }
+    function spawnChancesOf(st, diff) {
+        var p = safeWordPOf(st), arr = [];
+        var whole = Math.max(0, Math.floor(diff) - removed33Of(st));
+        for (var k = 0; k < whole; k++) arr.push(Math.max(0, 1 - p));
+        var frac = diff - Math.floor(diff);
+        if (frac > 1e-9) arr.push(Math.max(0, frac - p));
+        return arr;
+    }
+    function weightOf(st, diff, points) {
+        var exps = [1.6, 1.4, 1.25, 1.0, 0.7, 0.5];
+        var cuts = [0.6, 0.3, 0, 0.3, 0.6, 1];
+        var w = [];
+        for (var i = 0; i < 6; i++) w[i] = Math.pow(5 * diff + 1, exps[i]) - cuts[i];
+        var l41 = lvlIn(st, 41);
+        if (l41) {
+            var e41 = Math.pow(5 * diff + 1, [1.1, 1.15, 1.2][Math.min(l41, 3) - 1]) - 1;
+            var ai = l41 >= 2 ? [0, 1] : [0];
+            for (var j = 0; j < ai.length; j++) w[ai[j]] -= e41;
+        }
+        var l21 = lvlIn(st, 21);
+        if (l21) {
+            var e21 = Math.pow(5 * diff + 1, 0.65) - 1;
+            for (var k2 = 3; k2 < 6; k2++) w[k2] += e21;
+            if (l21 >= 2) { var f21 = l21 >= 3 ? 1.33 : 1.25; for (var k3 = 3; k3 < 6; k3++) w[k3] *= f21; }
+            var af = l21 >= 3 ? 1 : (l21 === 2 ? 1 / 2 : 0);
+            var cut = e21 * af;
+            if (cut) for (var k4 = 0; k4 < 3; k4++) w[k4] -= cut;
+        }
+        var total = w[0] + w[1] + w[2] + w[3] + w[4] + w[5];
+        return w[points - 1] / total;
+    }
     function draw() {
         if (!rec) return;
         var st = rec.states[idx];
@@ -58,6 +120,25 @@
         hand.style.backgroundColor = hc.backgroundColor;
         hand.style.borderColor = hc.borderColor;
         $('mults').innerHTML = '<div>COMBO倍率 +' + (+st.m[0]).toFixed(2) + '</div><div>MUTI倍率 +' + (+st.m[1]).toFixed(2) + '</div><div>基础分倍率 ×' + (+st.m[2]).toFixed(2) + '</div>';
+        // —— 数字权重 / 数字基础分 / 难度（按该步快照重算）——
+        var dcur = diffOf(st);
+        var wh = '';
+        for (var wi = 1; wi <= 6; wi++) wh += '<div class="gitem"><div>' + wi + '点 ' + pctR(weightOf(st, dcur, wi)) + '</div></div>';
+        $('weights').innerHTML = wh;
+        var sh = '';
+        for (var si = 0; si < 6; si++) {
+            var sv = st.bs[si] * st.bm[si];
+            sh += '<div class="gitem"><div>' + (si + 1) + '点 ' + fmtR(sv) + ' 分</div></div>';
+        }
+        $('scores').innerHTML = sh;
+        var dh = '<div>难度系数 ' + fmtR(dcur) + '</div>';
+        var psw = safeWordPOf(st);
+        if (psw > 0) dh += '<div>安全词：生成概率 −' + fmtR(psw * 100, 1) + '%，跳过概率 −' + fmtR(psw * 50, 1) + '%</div>';
+        var chs = spawnChancesOf(st, dcur);
+        if (chs.length) dh += '<div>生成点数1~5：' + chs.map(function (x) { return Math.round(x * 100) + '%'; }).join(' / ') + '</div>';
+        var skp = skipChanceOf(st, dcur);
+        if (skp > 0) dh += '<div>跳过合成判定概率 ' + (Math.round(skp * 1000) / 10) + '%</div>';
+        $('diffbox').innerHTML = dh;
         var ownedIds = st.u || [];
         var oc = {}, oo = [];
         ownedIds.forEach(function (id) { if (!oc[id]) oo.push(id); oc[id] = (oc[id] || 0) + 1; });

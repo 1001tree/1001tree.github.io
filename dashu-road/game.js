@@ -855,7 +855,7 @@ function snapState() {
         s: state.score, p: state.points, c: state.combo, g: state.getscore, r: state.round,
         bs: state.basic.slice(), bm: state.bmult.slice(), m: state.mult.slice(),
         u: state.upgrades.slice(), o: state.offer.slice(),
-        e: state.end ? 1 : 0, w: state.worldUsed || 0
+        e: state.end ? 1 : 0, w: state.worldUsed || 0, k: state.casual ? 1 : 0
     };
 }
 
