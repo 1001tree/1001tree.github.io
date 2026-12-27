@@ -66,10 +66,12 @@
         return Math.max(0, Math.min(1.2, skipBaseOf(diff) - safeWordPOf(st) / 2));
     }
     function spawnChancesOf(st, diff) {
+        var x = diff - 1;   // 生成 1~5 从难度 1 开始算
+        if (x <= 0) return [];
         var p = safeWordPOf(st), arr = [];
-        var whole = Math.max(0, Math.floor(diff) - removed33Of(st));
+        var whole = Math.max(0, Math.floor(x) - removed33Of(st));
         for (var k = 0; k < whole; k++) arr.push(Math.max(0, 1 - p));
-        var frac = diff - Math.floor(diff);
+        var frac = x - Math.floor(x);
         if (frac > 1e-9) arr.push(Math.max(0, frac - p));
         return arr;
     }

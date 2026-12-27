@@ -199,12 +199,14 @@ function removed33() {
 }
 
 function spawnChances() {
-    const d = getDiff();
+    // 生成 1~5 从难度 1 开始算：驱动量 x = d − 1（难度 ≤1 不生成）
+    const x = getDiff() - 1;
+    if (x <= 0) return [];
     const p = safeWordP();
     const arr = [];
-    const whole = Math.max(0, Math.floor(d) - removed33());
+    const whole = Math.max(0, Math.floor(x) - removed33());
     for (let k = 0; k < whole; k++) arr.push(Math.max(0, 1 - p));
-    const frac = d - Math.floor(d);
+    const frac = x - Math.floor(x);
     if (frac > 1e-9) arr.push(Math.max(0, frac - p));
     return arr;
 }
