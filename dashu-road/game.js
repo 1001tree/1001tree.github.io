@@ -13,7 +13,7 @@ const UPGRADES = {
     14: { title: '小数字', desc: '每次合成1、2、3时，获得0.05×点数分能量', cost: 14 },
     15: { title: 'COMBO!!!', desc: '保持在2combo以上的每回合提升0.05的combo倍率', cost: 10 },
     16: { title: 'MULT!!!', desc: '合成时，每块提升0.005的mult倍率；一回合合成5块及以上时，这一回合的提升×1.5', cost: 11 },
-    21: { title: '胖宝宝可爱喵', maxLevel: 3, costs: [16, 51, 93], desc: ['增加4、5、6点的生成概率', '4、5、6 权重 ×1.25，并降低 1、2、3 的生成概率（削弱量=增幅×1/2）', '4、5、6 权重 ×1.33，并降低 1、2、3 的生成概率（削弱量=增幅）'], effectDisplay: () => { const l21 = upgradeLevel(21); const f21 = l21 >= 3 ? 1.33 : (l21 === 2 ? 1.25 : 1); const a = [4, 5, 6].map(function (i) { const q = getWeightParts(i); return fmt(q.base + q.extra, 3); }); return '4/5/6权重 ' + a.join('/') + (f21 > 1 ? '（×' + f21 + '）' : ''); } },
+    21: { title: '胖宝宝可爱喵', maxLevel: 3, costs: [16, 51, 93], desc: ['增加4、5、6点的生成概率', '4、5、6 权重 ×1.25，并降低 1、2、3 的生成概率（削弱量=增幅×1/2）', '4、5、6 权重 ×1.33，并降低 1、2、3 的生成概率（削弱量=增幅）'], effectDisplay: () => { const l21 = upgradeLevel(21); if (!l21) return ''; const e21 = effectValue(21); const f21 = l21 >= 3 ? 1.33 : (l21 === 2 ? 1.25 : 1); const af21 = l21 >= 3 ? 1 : (l21 === 2 ? 0.5 : 0); const up = [4, 5, 6].map(function (i) { const b = getWeightParts(i).base; return fmt((b + e21) * f21 - b, 3); }); let s = '4/5/6 权重 +' + up.join('/'); if (af21 > 0) s += '；1/2/3 −' + fmt(e21 * af21, 3); return s; } },
     22: { title: '分数压缩', maxLevel: 2, costs: [0, 420], desc: ['你的分数获取被平方根，这有助于降低游戏难度系数并帮你完成一些东西，hehehe', '取消分数平方根，分数获取恢复线性'] },
     23: { title: '厚积薄发', desc: '你需要拥有分数压缩才能购买这个，你的分数获取基于log2(分数)²提升', cost: () => (hasUpgrade(22) ? 37 : Infinity), effectDisplay: () => `×${fmt(effectValue(23))}` },
     24: { title: '为坠落的点数命名', desc: '每回合点数会下落一格', cost: 24 },
@@ -48,7 +48,7 @@ const UPGRADES = {
     27: { title: '狂热', maxLevel: 3, costs: [28, 70, 170], desc: ['一回合合成 3 次及以上时，该回合得分 ×2', '一回合合成 3 次及以上时，该回合得分 ×3', '一回合合成 3 次及以上时，该回合得分 ×5'] },
     28: { title: '六六大顺', desc: '如果本回合合成过 6 点（含正在进行的这次），本回合每次合成额外 +1 块', cost: 88 },
     29: { title: '残局大师', maxLevel: 3, costs: [27, 75, 163], desc: ['放置点数后，盘面每有 1 个已占用格子，本回合合成得分 +0.75%', '放置点数后，盘面每有 1 个已占用格子，本回合合成得分 +1.5%', '放置点数后，盘面每有 1 个已占用格子，本回合合成得分 +2.25%'] },
-    37: { title: '收藏家', maxLevel: 3, costs: [28, 70, 180], desc: ['每拥有一种不同升级，每回合基础分倍率 +0.05%', '每拥有一种不同升级，每回合基础分倍率 +0.12%', '每拥有一种不同升级，每回合基础分倍率 +0.2%'] },
+    37: { title: '收藏家', maxLevel: 3, costs: [28, 70, 180], desc: ['每拥有一种不同升级，每回合基础分倍率累加 +0.0005', '每拥有一种不同升级，每回合基础分倍率累加 +0.0012', '每拥有一种不同升级，每回合基础分倍率累加 +0.002'] },
     38: { title: '返利', maxLevel: 3, costs: [3, 17, 51], desc: ['购买升级后，返还本次花费的 5% 能量', '购买升级后，返还本次花费的 10% 能量', '购买升级后，返还本次花费的 15% 能量'] },
 };
 const UPGRADE_IDS = Object.keys(UPGRADES).map(Number);
@@ -441,6 +441,7 @@ function cellClick(x, y) {
     }
 
     if (state.casual) state.points = points0 + (state.points - points0) * 2 + turnEnergySpent;   // 休闲模式：仅能量获取 2x，消耗不翻倍（把消耗再加回来）
+    reconcileGainPops(points0);
 
     recordStep();
     save();
@@ -828,12 +829,12 @@ function buy(id) {
     if (lvl >= maxLv) return;
     const cost = upgradeCost(id);
     if (!(state.points >= cost)) return;
+    const rbLvlBefore = upgradeLevel(38);   // 返利按「购买前」已有的返利等级结算（与价格显示一致）
     state.points -= cost;
     state.upgrades.push(id);
     const u = UPGRADES[id];
     if (u.onPurchase) u.onPurchase(lvl + 1);
-    const l38 = upgradeLevel(38);
-    if (l38) state.points += cost * [0.05, 0.10, 0.15][Math.min(l38, 3) - 1];   // 38 返利
+    if (rbLvlBefore) state.points += cost * [0.05, 0.10, 0.15][Math.min(rbLvlBefore, 3) - 1];   // 38 返利
     save();
     render();
 }
@@ -1023,7 +1024,43 @@ function showGainPop(ev) {
     d.style.top = (r.top + r.height / 2) + 'px';
     d.innerHTML = h;
     document.body.appendChild(d);
-    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 900);
+
+    // 一二象限随机角度 + 随机初速的抛物运动
+    const ang = (0.12 + Math.random() * 0.76) * Math.PI;
+    const speed = 150 + Math.random() * 140;
+    const vx = Math.cos(ang) * speed;
+    const vy = -Math.sin(ang) * speed;
+    const gAcc = 620;
+    const t0 = performance.now();
+    const dur = 980;
+    function tick() {
+        const t = Math.min(1, (performance.now() - t0) / dur);
+        const tt = t * dur / 1000;
+        const sc = t < 0.08 ? 0.55 + 0.6 * (t / 0.08) : (t < 0.16 ? 1.15 - 0.15 * ((t - 0.08) / 0.08) : 1);
+        d.style.opacity = String(t < 0.68 ? 1 : Math.max(0, 1 - (t - 0.68) / 0.32));
+        d.style.transform = 'translate(-50%, -50%) translate(' + (vx * tt).toFixed(1) + 'px, ' + (vy * tt + 0.5 * gAcc * tt * tt).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+        if (t < 1 && d.parentNode) setTimeout(tick, 16);
+        else if (d.parentNode) d.parentNode.removeChild(d);
+    }
+    setTimeout(tick, 0);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, dur + 500);
+}
+
+// 回合结算完后，把飘字按实际最终结果校准（含 22 开方/23/54 减半/27 狂热/29 残局/66 等的影响）
+function reconcileGainPops(points0) {
+    if (!animQueue || !animQueue.length) return;
+    let rawS = 0, rawE = 0;
+    for (let i = 0; i < animQueue.length; i++) { rawS += animQueue[i].gainScore || 0; rawE += animQueue[i].gainEnergy || 0; }
+    const finalS = state.getscore;
+    if (rawS !== 0 && isFinite(finalS) && finalS !== rawS) {
+        const k = finalS / rawS;
+        for (let i = 0; i < animQueue.length; i++) if (animQueue[i].gainScore != null) animQueue[i].gainScore *= k;
+    }
+    const actualE = state.points - points0;
+    if (rawE !== 0 && actualE !== rawE) {
+        const k2 = actualE / rawE;
+        for (let i = 0; i < animQueue.length; i++) if (animQueue[i].gainEnergy != null) animQueue[i].gainEnergy *= k2;
+    }
 }
 function playMergeAnimation(q) {
     animLock = true;
@@ -1138,7 +1175,7 @@ function render() {
         w += `<div class="gitem"><div>${i}点 ${pct(getWeight(i))}</div>`;
         if (formulaOn) {
             const wp = getWeightParts(i);
-            w += `<div class="dfx">w = 基础 ${fmt(wp.base)} + 额外 ${fmt(wp.extra)}</div>`;
+            w += `<div class="dfx">w = 基础 ${fmt(wp.base, 3)} + 额外 ${fmt(wp.extra, 3)} = ${fmt(wp.base + wp.extra, 3)}</div>`;
         }
         w += '</div>';
     }
@@ -1202,7 +1239,18 @@ function render() {
         if (!u.levelTitles && !infinite && maxLv > 1 && lvl > 0) name += ' ' + romanNum(shownLv);
 
         let right = '';
-        if (inOffer && (lvl === 0 || !maxed)) right = '<span class="upgprice energy">' + fmtWhole(cost) + ' 能量</span>';
+        if (inOffer && (lvl === 0 || !maxed)) {
+            const rbLvl = upgradeLevel(38);
+            let priceHtml;
+            if (rbLvl && isFinite(cost) && cost > 0) {
+                const rbRate = [0.05, 0.10, 0.15][Math.min(rbLvl, 3) - 1];
+                const rbAmt = cost * rbRate;
+                priceHtml = fmtWhole(cost) + '(返利' + fmt(rbAmt, 2) + ')能量';
+                right = '<span class="upgprice energy" title="购买后返还本次花费的 ' + Math.round(rbRate * 1000) / 10 + '%（' + fmt(rbAmt, 2) + ' 能量）">' + priceHtml + '</span>';
+            } else {
+                right = '<span class="upgprice energy">' + fmtWhole(cost) + ' 能量</span>';
+            }
+        }
         else if (u.effectDisplay) right = '<span class="upgprice stat">' + u.effectDisplay() + '</span>';
 
         let html = '<div class="upghead"><h3>' + name + '</h3>' + right + '</div>';
