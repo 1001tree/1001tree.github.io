@@ -69,9 +69,11 @@
         var x = diff - 1;   // 生成 1~5 从难度 1 开始算
         if (x <= 0) return [];
         var p = safeWordPOf(st), arr = [];
-        var whole = Math.max(0, Math.floor(x) - removed33Of(st));
+        var y = Math.max(0, x - removed33Of(st));   // 33 整体扣掉再拆整数/余数
+        if (y <= 0) return arr;
+        var whole = Math.floor(y);
         for (var k = 0; k < whole; k++) arr.push(Math.max(0, 1 - p));
-        var frac = x - Math.floor(x);
+        var frac = y - Math.floor(y);
         if (frac > 1e-9) arr.push(Math.max(0, frac - p));
         return arr;
     }

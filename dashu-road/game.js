@@ -5,7 +5,6 @@
 
 let SIZE = 6;
 const SAVE_KEY = 'dashu-road-v1';
-const TEMP_KEY = 'dashu-road-temp-v1';   // 临时存档（退出/刷新时自动保存）
 
 const UPGRADES = {
     11: { title: '奇数专精', desc: '每次合成奇数时，所有奇数的基础分+0.1/0.3/0.5', cost: 5 },
@@ -14,42 +13,42 @@ const UPGRADES = {
     14: { title: '小数字', desc: '每次合成1、2、3时，获得0.05×点数分能量', cost: 14 },
     15: { title: 'COMBO!!!', desc: '保持在2combo以上的每回合提升0.05的combo倍率', cost: 10 },
     16: { title: 'MULT!!!', desc: '合成时，每块提升0.005的mult倍率；一回合合成5块及以上时，这一回合的提升×1.5', cost: 11 },
-    21: { title: '胖宝宝可爱喵', maxLevel: 3, costs: [16, 51, 93], desc: ['增加4、5、6点的生成概率', '4、5、6 权重 ×1.25，并降低 1、2、3 的生成概率（削弱量=增幅×1/2）', '4、5、6 权重 ×1.33，并降低 1、2、3 的生成概率（削弱量=增幅）'], effectDisplay: () => `权重+${fmt(effectValue(21))}` },
+    21: { title: '胖宝宝可爱喵', maxLevel: 3, costs: [16, 51, 93], desc: ['增加4、5、6点的生成概率', '4、5、6 权重 ×1.25，并降低 1、2、3 的生成概率（削弱量=增幅×1/2）', '4、5、6 权重 ×1.33，并降低 1、2、3 的生成概率（削弱量=增幅）'], effectDisplay: () => { const l21 = upgradeLevel(21); const f21 = l21 >= 3 ? 1.33 : (l21 === 2 ? 1.25 : 1); const a = [4, 5, 6].map(function (i) { const q = getWeightParts(i); return fmt(q.base + q.extra, 3); }); return '4/5/6权重 ' + a.join('/') + (f21 > 1 ? '（×' + f21 + '）' : ''); } },
     22: { title: '分数压缩', maxLevel: 2, costs: [0, 420], desc: ['你的分数获取被平方根，这有助于降低游戏难度系数并帮你完成一些东西，hehehe', '取消分数平方根，分数获取恢复线性'] },
     23: { title: '厚积薄发', desc: '你需要拥有分数压缩才能购买这个，你的分数获取基于log2(分数)²提升', cost: () => (hasUpgrade(22) ? 37 : Infinity), effectDisplay: () => `×${fmt(effectValue(23))}` },
     24: { title: '为坠落的点数命名', desc: '每回合点数会下落一格', cost: 24 },
-    25: { title: '能量献祭', desc: '每回合消耗有效能量的1%并转换为点数分倍率；有效能量 = (能量−300)^0.5+300（≤300 时为能量本身）', cost: 7, effectDisplay: () => '有效能量 ' + fmt(effEnergy(state.points), 4) },
+    25: { title: '能量献祭', desc: '每回合消耗有效能量的1%并转换为点数分倍率；有效能量 = (能量−300)^0.5+300（≤300 时为能量本身）', cost: 7, effectDisplay: () => { const eng = effEnergy(state.points) * 0.01; const inc = [1, 2, 3, 4, 5, 6].map(function (i) { return fmt(eng / i / 6, 4); }); return '−' + fmt(eng, 4) + ' 能量/回合 · bmult+' + inc.join('/'); } },
     26: { title: '超级电池', desc: '每回合对每个点数独立判定升级，成功率=基础概率÷所有有数字格子的数量', cost: 35 },
     31: { title: '升级!升级!升级!', maxLevel: 2, costs: [12, 24], desc: ['增加升级的刷新数量由4至8', '增加升级的刷新数量由8至12'] },
     32: { title: '炸弹', desc: '固定8%概率生成炸弹，炸掉一个块', cost: 20 },
-    33: { title: '弱化药剂', maxLevel: 5, costs: [10, 21, 57, 125, 268], desc: ['降低16%难度', '降低20%难度，并额外消除1次生成判定', '降低25%难度', '降低33%难度，并额外消除1次生成判定', '降低42%难度，并额外消除1次生成判定'] },
+    33: { title: '弱化药剂', maxLevel: 5, costs: [10, 21, 57, 125, 268], desc: ['降低16%难度', '降低20%难度，累计消除1次生成判定', '降低25%难度', '降低33%难度，累计消除2次生成判定', '降低42%难度，累计消除3次生成判定'] },
     34: { title: '腐化', maxLevel: 3, costs: [28, 56, 135], desc: ['33%概率清除1个1点或2点（卡内可开关要清除的数字）', '50%概率清除1~2个1点或2点（卡内可开关要清除的数字）', '66%概率清除1~3个1点、2点或3点（卡内可开关要清除的数字）'] },
     35: { title: 'Basic Farm', desc: '每回合保持的combo数增加所有点数0.01基础分数', cost: 13 },
     36: { title: '连击保持器', maxLevel: 3, costs: [27, 81, 169], desc: ['连击起点变为0.25combo，且连击+35%', '连击起点变为0.5combo，且连击+50%', '连击起点变为1combo，且连击+65%；同回合第2次起每次合成再+35%'] },
     41: { title: '反物质', maxLevel: 3, costs: [31, 52, 124], desc: ['降低1的生成概率，但1、2、3点的得分反转', '降低1、2的生成概率，但1、2、3点的得分反转', '降低1、2的生成概率，但1、2点的得分反转'], effectDisplay: () => `权重-${fmt(effectValue(41))}` },
     42: { title: '幸运6点', desc: '购买时6点基础分+66', cost: 8, onPurchase() { state.basic[5] += 66; } },
-    43: { title: '清洁能源', desc: '每回合产生 0.1 + 0.00025×回合数 的能量', cost: 17, effectDisplay: () => `+${fmt(0.1 + 0.00025 * state.round, 4)} 能量` },
+    43: { title: '清洁能源', desc: '每回合产生 0.1 + 0.00025×回合数 的能量', cost: 17, effectDisplay: () => `+${fmt(0.1 + 0.00025 * (state.round + 1), 4)} 能量` },
     44: { title: '难度驱动', desc: '每回合基础分倍率 += diff² / 500', cost: 33, effectDisplay: () => `倍率+${fmt(getDiff() * getDiff() / 500, 4)}` },
     45: { title: '1001', desc: '73;32;65;77;<br>32;71;65;89;', cost: 28 },
     46: { title: 'Elemental', desc: '合成时，增加基础分、combo分、muti分和基础分倍率，概率获得额外combo、额外基础分和额外能量', cost: 159 },
     51: { title: '利息', maxLevel: 3, costs: [19, 46, 173], desc: ['每回合分数×1.005', '每回合分数×1.01', '每回合分数×1.02'] },
     52: { title: '相濡以沫', desc: 'combo的一半加成mult，mult的一半加成combo', cost: 30 },
     53: { title: '安全词', maxLevel: 3, costs: [32, 128, 256], desc: ['生成概率 −45%，跳过概率 −22.5%', '生成概率 −55%，跳过概率 −27.5%', '生成概率 −66.7%，跳过概率 −33.3%'] },
-    54: { title: '集中精力', desc: '合成获得的点数降低50%，但每次合成加成6点的1基础分和0.01基础分倍率', cost: 21 },
+    54: { title: '集中精力', desc: '合成获得的得分降低50%，但每次合成加成6点的1基础分和0.01基础分倍率', cost: 21 },
     55: { title: '资产清算', desc: '将分数清零', cost: () => 4 + upgradeLevel(55) * upgradeLevel(55), maxLevel: Infinity, onPurchase() { state.score = 0; } },
     56: { title: '第二次机会', levelTitles: ['第二次机会', '第三次机会'], maxLevel: 2, costs: [137, 375], desc: ['第一次死局时，清除盘面上所有数字', '第二次死局时，再次清除盘面上所有数字'] },
     61: { title: '余温', maxLevel: 3, costs: [20, 57, 139], desc: ['没有合成发生的回合，COMBO 保留 1/3；降到 0.1 以下则清零', '没有合成发生的回合，COMBO 保留 1/2；降到 0.1 以下则清零', '没有合成发生的回合，COMBO 保留 2/3；降到 0.1 以下则清零'] },
-    62: { title: '聚能环', desc: '没有合成发生的回合，额外获得 0.2 + 0.00035×回合数 的能量', cost: 18, effectDisplay: () => `+${fmt(0.2 + 0.00035 * state.round, 4)} 能量` },
-    63: { title: '连锁采集', maxLevel: 2, costs: [30, 145], desc: ['合成时每块使本次合成得分 +15%，每次合成使本回合后续合成得分 +25%', '合成时每块使本次合成得分 +25%，每次合成使本回合后续合成得分 +75%'] },
+    62: { title: '聚能环', desc: '没有合成发生的回合，额外获得 0.2 + 0.00035×回合数 的能量', cost: 18, effectDisplay: () => `+${fmt(0.2 + 0.00035 * (state.round + 1), 4)} 能量` },
+    63: { title: '连锁采集', maxLevel: 4, costs: [30, 70, 145, 280], desc: ['合成时每块使本次合成得分 +15%，每次合成使本回合后续合成得分 +25%', '合成时每块使本次合成得分 +18%，每次合成使本回合后续合成得分 +40%', '合成时每块使本次合成得分 +21%，每次合成使本回合后续合成得分 +58%', '合成时每块使本次合成得分 +25%，每次合成使本回合后续合成得分 +75%'] },
     64: { title: '炸弹改造', desc: '炸弹的出现概率从 8% 提升到 12%（需要先有「炸弹」）', cost: () => (hasUpgrade(32) ? 25 : Infinity) },
     66: { title: '丰收', maxLevel: 2, costs: [26, 185], desc: ['合成获得的能量 ×1.25', '合成获得的能量 ×1.5，且「小数字」的效果 ×1.5'] },
-    17: { title: '跃迁', maxLevel: 3, costs: [31, 82, 184], desc: ['合成得到的点数有 8% 概率额外 +1 级', '合成得到的点数有 18% 概率额外 +1 级', '合成得到的点数有 30% 概率额外 +1 级'] },
+    17: { title: '跃迁', maxLevel: 3, costs: [31, 82, 184], desc: ['合成得到的点数有 5% 概率额外 +1 级', '合成得到的点数有 12% 概率额外 +1 级', '合成得到的点数有 20% 概率额外 +1 级'] },
     18: { title: '熵减', maxLevel: 2, costs: [93, 207], desc: ['放置点数后，随机移动 1 个未和同点数相连的点数到同点数附近（没有目标则跳过）', '放置点数后，随机移动 2 个未和同点数相连的点数到同点数附近（没有目标则跳过）'] },
-    19: { title: '纯净灵魂', maxLevel: 3, costs: [21, 46, 95], desc: ['「腐化」每清除 1 个数字，额外获得 0.3 能量', '「腐化」每清除 1 个数字，额外获得 0.5 能量', '「腐化」每清除 1 个数字，额外获得 0.8 能量'] },
+    19: { title: '纯净灵魂', maxLevel: 3, costs: [21, 46, 95], requires: 34, desc: ['「腐化」每清除 1 个数字，额外获得 0.5 能量', '「腐化」每清除 1 个数字，额外获得 1 能量', '「腐化」每清除 1 个数字，额外获得 2 能量'] },
     27: { title: '狂热', maxLevel: 3, costs: [28, 70, 170], desc: ['一回合合成 3 次及以上时，该回合得分 ×2', '一回合合成 3 次及以上时，该回合得分 ×3', '一回合合成 3 次及以上时，该回合得分 ×5'] },
-    28: { title: '六六大顺', desc: '合成 6 点时，本次合成无条件额外 +1 块（3 块视为 4 块）', cost: 88 },
-    29: { title: '残局大师', maxLevel: 3, costs: [27, 75, 163], desc: ['放置点数后，盘面每有 1 个已占用格子，本回合合成得分 +1%', '放置点数后，盘面每有 1 个已占用格子，本回合合成得分 +2%', '放置点数后，盘面每有 1 个已占用格子，本回合合成得分 +3%'] },
-    37: { title: '收藏家', maxLevel: 3, costs: [22, 55, 140], desc: ['每拥有一种不同升级，每回合基础分倍率 +0.05%', '每拥有一种不同升级，每回合基础分倍率 +0.12%', '每拥有一种不同升级，每回合基础分倍率 +0.2%'] },
+    28: { title: '六六大顺', desc: '如果本回合合成过 6 点（含正在进行的这次），本回合每次合成额外 +1 块', cost: 88 },
+    29: { title: '残局大师', maxLevel: 3, costs: [27, 75, 163], desc: ['放置点数后，盘面每有 1 个已占用格子，本回合合成得分 +0.75%', '放置点数后，盘面每有 1 个已占用格子，本回合合成得分 +1.5%', '放置点数后，盘面每有 1 个已占用格子，本回合合成得分 +2.25%'] },
+    37: { title: '收藏家', maxLevel: 3, costs: [28, 70, 180], desc: ['每拥有一种不同升级，每回合基础分倍率 +0.05%', '每拥有一种不同升级，每回合基础分倍率 +0.12%', '每拥有一种不同升级，每回合基础分倍率 +0.2%'] },
     38: { title: '返利', maxLevel: 3, costs: [3, 17, 51], desc: ['购买升级后，返还本次花费的 5% 能量', '购买升级后，返还本次花费的 10% 能量', '购买升级后，返还本次花费的 15% 能量'] },
 };
 const UPGRADE_IDS = Object.keys(UPGRADES).map(Number);
@@ -85,6 +84,8 @@ let animQueue = [];
 let animLock = false;
 let turnEnergySpent = 0;
 let placedOccupied = 0;   // 29 残局大师：落子后盘面已占用格子数
+let skipMemo = {};        // 本回合各合成组的「跳过」结论（同一组只判一次）
+let sawSixThisTurn = false;   // 28 六六大顺：本回合是否已合成过 6 点
 let turnBlockCount = 0;
 let turnTileCount = 0;
 let turnMult16 = 0;
@@ -204,9 +205,11 @@ function spawnChances() {
     if (x <= 0) return [];
     const p = safeWordP();
     const arr = [];
-    const whole = Math.max(0, Math.floor(x) - removed33());
+    const y = Math.max(0, x - removed33());   // 33 先把 x 整体扣掉再拆整数/余数（余数也能被删）
+    if (y <= 0) return arr;
+    const whole = Math.floor(y);
     for (let k = 0; k < whole; k++) arr.push(Math.max(0, 1 - p));
-    const frac = x - Math.floor(x);
+    const frac = y - Math.floor(y);
     if (frac > 1e-9) arr.push(Math.max(0, frac - p));
     return arr;
 }
@@ -244,6 +247,7 @@ function getEffect(id, def) { return hasUpgrade(id) ? effectValue(id) : def; }
 
 function upgradeCost(id) {
     const u = UPGRADES[id];
+    if (u.requires && !hasUpgrade(u.requires)) return Infinity;
     if (u.costs) return u.costs[Math.min(upgradeLevel(id), u.costs.length - 1)];
     const c = u.cost;
     return typeof c === 'function' ? c() : c;
@@ -348,7 +352,7 @@ function start() {
     state.round = 0;
     state.end = false;
     state.upgrades = [];
-    state.worldUsed = false;
+    state.worldUsed = 0;
     state.undoUsed = false;
     state.rotMask = [true, true, true];
     practiceHist = [];
@@ -429,12 +433,12 @@ function cellClick(x, y) {
         if (state.round % 10 === 0) switchUpgrade();
         if (hasUpgrade(43)) state.points += 0.1 + 0.00025 * state.round;
 
+        entropyMove();   // 18 熵减：放置点数后移动，新形成的 ≥3 连由本次 checkboard 同回合结算
+
         checkboard(xytoid(x, y));
     } finally {
         Math.random = origRandom;
     }
-
-    if (!state.end) entropyMove();   // 18 熵减：放置点数后，移动未相连的点数到同点数附近
 
     if (state.casual) state.points = points0 + (state.points - points0) * 2 + turnEnergySpent;   // 休闲模式：仅能量获取 2x，消耗不翻倍（把消耗再加回来）
 
@@ -483,7 +487,7 @@ function undoMove() {
 }
 
 function checkboard(id, inround = false) {
-    if (!inround) { turnBlockCount = 0; turnTileCount = 0; turnMult16 = 0; }
+    if (!inround) { turnBlockCount = 0; turnTileCount = 0; turnMult16 = 0; skipMemo = {}; sawSixThisTurn = false; }
     let board = state.board;
     const rows = SIZE, cols = SIZE;
     const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -514,8 +518,18 @@ function checkboard(id, inround = false) {
 
         if (block.length >= 3) {
             const skipChance = skipMergeChance();
-            if (skipChance > 0 && Math.random() < skipChance) {
-                return null;
+            if (skipChance > 0) {
+                // 同一回合内同一合成组只判一次（组变了 — 格子或点数变化 — 才算新组）
+                const skey = val + ':' + block.map(function (c) { return c[0] + ',' + c[1]; }).sort().join(';');
+                let sk = skipMemo[skey];
+                if (sk === undefined) {
+                    sk = true;
+                    for (let bi = 0; bi < block.length; bi++) {
+                        if (!(Math.random() < skipChance)) { sk = false; break; }   // 每格独立掷，全部掷中才跳过
+                    }
+                    skipMemo[skey] = sk;
+                }
+                if (sk) return null;
             }
             animQueue.push({
                 before: board.map(function (r) { return r.slice(); }),
@@ -526,7 +540,7 @@ function checkboard(id, inround = false) {
             if (val < 6) {
                 let nv = val + 1;
                 const l17 = upgradeLevel(17);
-                if (l17 && Math.random() < [0.08, 0.18, 0.30][Math.min(l17, 3) - 1]) nv = Math.min(6, nv + 1);
+                if (l17 && Math.random() < [0.05, 0.12, 0.20][Math.min(l17, 3) - 1]) nv = Math.min(6, nv + 1);
                 board[sy][sx] = nv;
             }
             return { val: val, blc: block.length };
@@ -564,19 +578,21 @@ function checkboard(id, inround = false) {
             let val = result.val, blc = result.blc;
             const gainScore0 = score, gainPoints0 = points, gainStatePoints0 = state.points;
             turnBlockCount++;
-            turnTileCount += blc;
-            // 28 六六大顺：合成 6 点时，本次合成无条件多算 1 块
-            const blcEff = blc + ((val === 6 && hasUpgrade(28)) ? 1 : 0);
-            // 63 连锁采集：独立乘数 = 1 + 每块加成×blc + 后续加成×k（k = 本回合此前合成次数）
+            // 28 六六大顺：只要本回合合成过 6 点（含正在进行的这一次），之后每次合成 blcEff = blc + 1
+            if (hasUpgrade(28) && val === 6) sawSixThisTurn = true;
+            const blcEff = blc + ((hasUpgrade(28) && sawSixThisTurn) ? 1 : 0);
+            turnTileCount += blcEff;
+            // 63 连锁采集 Ⅰ~Ⅳ：独立乘数 = 1 + a×blc + b×k（k = 本回合此前合成次数）
             const l63 = upgradeLevel(63);
             const k63 = turnBlockCount - 1;
-            const f63 = l63 >= 2 ? (1 + 0.25 * blcEff + 0.75 * k63) : (l63 === 1 ? (1 + 0.15 * blcEff + 0.25 * k63) : 1);
+            const A63 = [0.15, 0.18, 0.21, 0.25], B63 = [0.25, 0.40, 0.58, 0.75];
+            const f63 = l63 ? (1 + A63[Math.min(l63, 4) - 1] * blcEff + B63[Math.min(l63, 4) - 1] * k63) : 1;
 
             if ([1, 3, 5].includes(val) && hasUpgrade(11)) for (const i of [0, 2, 4]) state.basic[i] += val / 10;
             if ([2, 4, 6].includes(val) && hasUpgrade(12)) for (const i of [1, 3, 5]) state.basic[i] += val / 10;
             if ([4, 5, 6].includes(val) && hasUpgrade(13)) state.mult[2] += 0.02;
             if ([1, 2, 3].includes(val) && hasUpgrade(14)) state.points = state.points + (upgradeLevel(66) >= 2 ? 0.075 : 0.05) * state.basic[val - 1] * state.bmult[val - 1];
-            if (hasUpgrade(16)) turnMult16 += 0.005 * blc;
+            if (hasUpgrade(16)) turnMult16 += 0.005 * blcEff;
             if (hasUpgrade(46)) {
                 state.basic[val - 1] += val / 6;
                 state.mult[0] += 0.075;
@@ -698,7 +714,7 @@ function checkboard(id, inround = false) {
             }
             // 19 纯净灵魂：腐化每清除 1 个数字，额外获得能量
             const l19 = upgradeLevel(19);
-            if (cleared34 > 0 && l19) state.points += cleared34 * [0.3, 0.5, 0.8][Math.min(l19, 3) - 1];
+            if (cleared34 > 0 && l19) state.points += cleared34 * [0.5, 1, 2][Math.min(l19, 3) - 1];
         }
 
         let { c, s, p } = checkboard(101, true);
@@ -749,7 +765,7 @@ function checkboard(id, inround = false) {
     if (l27 && turnBlockCount >= 3) score *= [2, 3, 5][Math.min(l27, 3) - 1];
     // 29 残局大师：落子后盘面每有 1 个已占用格子，本回合合成得分 +1%/2%/3%
     const l29 = upgradeLevel(29);
-    if (l29 && placedOccupied > 0) score *= 1 + placedOccupied * [0.01, 0.02, 0.03][Math.min(l29, 3) - 1];
+    if (l29 && placedOccupied > 0) score *= 1 + placedOccupied * [0.0075, 0.015, 0.0225][Math.min(l29, 3) - 1];
     // 16：一回合合成 5 块及以上 → 这一回合的 mult 提升 ×1.5
     if (hasUpgrade(16) && turnMult16) state.mult[1] += turnMult16 * (turnTileCount >= 5 ? 1.5 : 1);
     const l36 = upgradeLevel(36);
@@ -825,17 +841,12 @@ function buy(id) {
 /* ---------------- 存档 ---------------- */
 
 function save() {
-    try {
-        const txt = JSON.stringify(state);
-        try { localStorage.setItem(SAVE_KEY, txt); } catch (e) { }
-        try { localStorage.setItem(TEMP_KEY, txt); } catch (e) { }
-    } catch (e) { }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { }
 }
 
 function load() {
     try {
-        let s = localStorage.getItem(SAVE_KEY);
-        if (!s) s = localStorage.getItem(TEMP_KEY);   // 正式存档不在 → 用临时存档接续
+        const s = localStorage.getItem(SAVE_KEY);
         if (!s) return false;
         const data = JSON.parse(s);
         state = Object.assign(blankState(), data);
@@ -1205,7 +1216,7 @@ function render() {
                     '<div class="upgsub">升级效果</div><div class="upgnext">' + descFor(id, lvl + 1) + '</div>';
         }
         if (id === 34 && lvl > 0) {
-            html += '<div class="rotmask"><span class="rotlabel">腐化清除</span>' + [1, 2, 3].map(function (n) {
+            html += '<div class="rotmask"><span class="rotlabel">腐化清除</span>' + (lvl >= 3 ? [1, 2, 3] : [1, 2]).map(function (n) {
                 const on = !state.rotMask || state.rotMask[n - 1] !== false;
                 return '<button type="button" class="rotbtn' + (on ? ' on' : '') + '" data-rot="' + n + '">' + n + '</button>';
             }).join('') + '</div>';
