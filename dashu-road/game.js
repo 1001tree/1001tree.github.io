@@ -114,10 +114,15 @@ function mulberry32(a) {
 }
 /* ---------------- 小工具 ---------------- */
 
+function addCommas(s) {
+    const p = s.split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return p.join('.');
+}
 function fmt(x, d = 2) {
     if (!isFinite(x)) return '∞';
-    if (Math.abs(x) >= 1e9) return x.toExponential(2);
-    return (+x).toFixed(d).replace(/\.?0+$/, '') || '0';
+    if (Math.abs(x) >= 1e9) return x.toExponential(2).replace('e+', 'e').replace(/\.?0+e/, 'e');
+    return addCommas((+x).toFixed(d).replace(/\.?0+$/, '') || '0');
 }
 function fmtWhole(x) {
     if (!isFinite(x)) return '∞';
@@ -1119,9 +1124,9 @@ function render() {
     const over = document.getElementById('gameover');
     over.hidden = !state.end;
 
-    document.getElementById('score').textContent = fmtWhole(state.score);
+    document.getElementById('score').textContent = fmt(state.score);
     document.getElementById('points').textContent = fmt(state.points, 1);
-    document.getElementById('round').textContent = state.round;
+    document.getElementById('round').textContent = fmtWhole(state.round);
     document.getElementById('gay').textContent = hasUpgrade(45) ? '，而且你是Gay' : '';
     document.getElementById('score').classList.toggle('rainbow', hasUpgrade(45));
     document.getElementById('gain').textContent = state.getscore != 0 ? `+${fmt(state.getscore)}` : '　';
@@ -1368,5 +1373,5 @@ if (typeof document !== 'undefined') {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { state, start, cellClick, buy, checkboard, getDiff, skipMergeChance, skipMergeChanceBase, spawnChances, getWeight, getRandomNum, hasUpgrade, UPGRADES, getEffect, upgradeCost, upgradeLevel, effectValue, descFor, romanNum, getWeightParts, safeWordP, effEnergy, removed33, entropyMove };
+    module.exports = { state, start, cellClick, buy, checkboard, getDiff, skipMergeChance, skipMergeChanceBase, spawnChances, getWeight, getRandomNum, hasUpgrade, UPGRADES, getEffect, upgradeCost, upgradeLevel, effectValue, descFor, romanNum, getWeightParts, safeWordP, effEnergy, removed33, entropyMove, fmt };
 }

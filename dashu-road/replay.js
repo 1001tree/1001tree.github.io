@@ -38,8 +38,11 @@
     function fmtR(x, d) {
         if (d == null) d = 2;
         if (!isFinite(x)) return '∞';
-        if (Math.abs(x) >= 1e9) return x.toExponential(2);
-        return (+x).toFixed(d).replace(/\.?0+$/, '') || '0';
+        if (Math.abs(x) >= 1e9) return x.toExponential(2).replace('e+', 'e');
+        var s = (+x).toFixed(d).replace(/\.?0+$/, '') || '0';
+        var p = s.split('.');
+        p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return p.join('.');
     }
     function pctR(x) { return (x * 100).toFixed(2) + '%'; }
     function lvlIn(st, id) { var n = 0, u = st.u || []; for (var i = 0; i < u.length; i++) if (u[i] === id) n++; return n; }
