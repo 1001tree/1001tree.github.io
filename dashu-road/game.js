@@ -17,7 +17,7 @@ const UPGRADES = {
     22: { title: '分数压缩', maxLevel: 2, costs: [0, 420], desc: ['你的分数获取被平方根，这有助于降低游戏难度系数并帮你完成一些东西，hehehe', '取消分数平方根，分数获取恢复线性'] },
     23: { title: '厚积薄发', desc: '你需要拥有分数压缩才能购买这个，你的分数获取基于log2(分数)²提升', cost: () => (hasUpgrade(22) ? 37 : Infinity), effectDisplay: () => `×${fmt(effectValue(23))}` },
     24: { title: '为坠落的点数命名', desc: '每回合点数会下落一格', cost: 24 },
-    25: { title: '能量献祭', desc: '每回合消耗有效能量的1%并转换为点数分倍率；有效能量 = (能量−300)^0.5+300（≤300 时为能量本身）', cost: 7, effectDisplay: () => { const eng = effEnergy(state.points) * 0.01; const inc = [1, 2, 3, 4, 5, 6].map(function (i) { return fmt(eng / i / 6, 4); }); return '−' + fmt(eng, 4) + ' 能量/回合 · bmult+' + inc.join('/'); } },
+    25: { title: '能量献祭', desc: '每回合消耗有效能量的1%并转换为点数分倍率；有效能量 = √(能量/300)×300（≤300 时为能量本身）', cost: 7, effectDisplay: () => { const eng = effEnergy(state.points) * 0.01; const inc = [1, 2, 3, 4, 5, 6].map(function (i) { return fmt(eng / i / 6, 4); }); return '−' + fmt(eng, 4) + ' 能量/回合 · bmult+' + inc.join('/'); } },
     26: { title: '超级电池', desc: '每回合对每个点数独立判定升级，成功率=基础概率÷所有有数字格子的数量', cost: 35 },
     31: { title: '升级!升级!升级!', maxLevel: 2, costs: [12, 24], desc: ['增加升级的刷新数量由4至8', '增加升级的刷新数量由8至12'] },
     32: { title: '炸弹', desc: '固定8%概率生成炸弹，炸掉一个块', cost: 20 },
@@ -225,8 +225,8 @@ function getDiff() {
 }
 
 function effEnergy(p) {
-    // 25 能量献祭：超出 300 的部分开方折算后的「有效能量」
-    return p > 300 ? Math.sqrt(p - 300) + 300 : p;
+    // 25 能量献祭：能量 >300 时按 √(p/300)×300 折算的「有效能量」
+    return p > 300 ? Math.sqrt(p / 300) * 300 : p;
 }
 function effectValue(id) {
     switch (id) {
